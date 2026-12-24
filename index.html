@@ -67,29 +67,26 @@
   // =========================================================
   // 1. YOUR ARCHIVE.ORG USERNAME AND CHANNELS
   // =========================================================
-  const ARCHIVE_USERNAME = "robolithic";
+    const ARCHIVE_USERNAME = "robolithic";
 
   const CHANNELS = [
     {
       number: 1,
       name: "CARTOONS",
-      // Once your list is set to Public, this pulls all items in /lists/6/cartoons
-      listId: "/lists/6/cartoons",
-      // Optional backup items in case the list is still private:
-      fallbackItems: ["Thundarr_the_Barbarian"]
+      listId: "/lists/6/cartoons"
     },
     {
       number: 2,
-      name: "THUNDARR 24/7",
-      // Direct multi-episode item (plays all 21 episodes in order!)
-      items: ["Thundarr_the_Barbarian"]
+      name: "1980S",
+      listId: "/lists/8/80s-tv-%26-movies-"
     },
     {
       number: 3,
-      name: "FAVORITES",
-      isFavorites: true
+      name: "CLASSICS",
+      listId: "/lists/9/classic-movies-%26-tv"
     }
   ];
+
 
   // =========================================================
   // 2. ENGINE (MULTI-EPISODE + SIMPLELISTS + LIVE CLOCK SYNC)
