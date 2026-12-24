@@ -72,13 +72,27 @@
   const CHANNELS = [
     {
       number: 1,
-      name: "CARTOONS TEST",
-      items: ["cartoon-classics-vol-6-25-favorite-cartoons-3-hours"]
+      name: "CARTOONS",
+      // Once your list is set to Public, this pulls all items in /lists/6/cartoons
+      listId: "/lists/6/cartoons",
+      // Optional backup items in case the list is still private:
+      fallbackItems: ["Thundarr_the_Barbarian"]
+    },
+    {
+      number: 2,
+      name: "THUNDARR 24/7",
+      // Direct multi-episode item (plays all 21 episodes in order!)
+      items: ["Thundarr_the_Barbarian"]
+    },
+    {
+      number: 3,
+      name: "FAVORITES",
+      isFavorites: true
     }
   ];
 
   // =========================================================
-  // 2. ENGINE (OFFICIAL SIMPLELISTS SEARCH + ITEM RESOLVER)
+  // 2. ENGINE (MULTI-EPISODE + SIMPLELISTS + LIVE CLOCK SYNC)
   // =========================================================
   const IA_HOST = "https://archive" + ".org";
   let currentChannelIdx = 0;
@@ -102,7 +116,6 @@
     const userMatch = raw.match(/\/@([^\/?#]+)/);
     if (userMatch) user = userMatch[1];
 
-    // Match /lists/6/cartoons -> listNum = "6", slug = "cartoons"
     const fullMatch = raw.match(/\/lists\/(\d+)(?:\/([^\/?#]+))?/);
     const listNum = fullMatch ? fullMatch[1] : raw;
     const slug = (fullMatch && fullMatch[2]) ? fullMatch[2].replace(/-/g, "_") : "";
@@ -111,7 +124,7 @@
   }
 
   async function fetchListIdentifiers(ch) {
-        if (Array.isArray(ch.items) && ch.items.length > 0) return ch.items;
+    if (Array.isArray(ch.items) && ch.items.length > 0) return ch.items;
 
     const { user, listNum, slug, slugHyphen } = parseListTarget(ch);
 
@@ -122,7 +135,6 @@
       return items.filter(i => i.mediatype === "movies").map(i => i.identifier);
     }
 
-    // Official SimpleLists Search API: simplelists__<list-name>:<parent-item>
     const parentId = `"@${user}"`;
     const candidateFields = [
       slug ? `simplelists__${slug}` : null,
@@ -143,6 +155,9 @@
       }
     }
 
+    if (Array.isArray(ch.fallbackItems) && ch.fallbackItems.length > 0) {
+      return ch.fallbackItems;
+    }
     return [];
   }
 
@@ -156,20 +171,24 @@
       throw new Error("LIST EMPTY OR PRIVATE (CHECK PUBLIC SETTING)");
     }
 
-    showOSD(`${chLabel} (LOADING ${identifiers.length} SHOWS...)`);
+    showOSD(`${chLabel} (LOADING ${identifiers.length} ITEM(S)...)`);
     const resolved = [];
 
     for (const id of identifiers) {
       try {
         const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(id));
         const data = await res.json();
-        const mp4 = data.files ? data.files.find(f =>
-          f.name && f.name.toLowerCase().endsWith(".mp4") && parseFloat(f.length) > 0
-        ) : null;
+        const itemTitle = (data.metadata && data.metadata.title) ? data.metadata.title : id;
 
-        if (mp4) {
+        // Collect ALL playable MP4s in the item (so multi-episode packs play every episode)
+        const mp4Files = (data.files || [])
+          .filter(f => f.name && f.name.toLowerCase().endsWith(".mp4") && parseFloat(f.length) > 0)
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        for (const mp4 of mp4Files) {
+          const cleanEpName = mp4.name.replace(/\.mp4$/i, "");
           resolved.push({
-            title: (data.metadata && data.metadata.title) ? data.metadata.title : id,
+            title: mp4Files.length > 1 ? cleanEpName : itemTitle,
             url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(mp4.name),
             duration: parseFloat(mp4.length)
           });
@@ -187,12 +206,12 @@
     currentChannelIdx = (idx + CHANNELS.length) % CHANNELS.length;
     const ch = CHANNELS[currentChannelIdx];
     const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
-    showOSD(`${chLabel} (FETCHING LIST...)`);
+    showOSD(`${chLabel} (TUNING...)`);
 
     try {
       const playlist = await loadChannelData(currentChannelIdx);
       if (!playlist.length) {
-        showOSD(`${chLabel} - ITEMS FOUND, BUT NO MP4s ON PAGES`);
+        showOSD(`${chLabel} - NO MP4s FOUND ON PAGES`);
         return;
       }
 
