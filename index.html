@@ -109,18 +109,32 @@
 
   // Query Archive.org for all item IDs inside your list or favorites
   async function fetchListIdentifiers(ch) {
-    if (ch.isFavorites) {
-      const favUrl = `https://archive.org{encodeURIComponent(ARCHIVE_USERNAME)}&output=json`;
+    const { user, listNum } = parseListTarget(ch);
+
+    if (ch.isFavorites || String(ch.listId).includes("tab=favorites")) {
+      const favUrl = IA_HOST + "/services/bookmarks.php?user=" + encodeURIComponent(user) + "&output=json";
       const res = await fetch(favUrl);
       const items = await res.json();
       return items.filter(i => i.mediatype === "movies").map(i => i.identifier);
-    } else {
-      const query = encodeURIComponent(`list:${ARCHIVE_USERNAME}:${ch.listId} AND mediatype:movies`);
-      const searchUrl = `https://archive.org{query}&fl[]=identifier&rows=100&output=json`;
+    }
+
+    const parentId = "@" + user;
+    const queries = [
+      `simplelists__${listNum}:${parentId}`,
+      `simplelists__list_${listNum}:${parentId}`,
+      `simplelists__catchall:${parentId}`
+    ];
+
+    for (const rawQ of queries) {
+      const searchUrl = IA_HOST + "/advancedsearch.php?q=" + encodeURIComponent(rawQ) + "&fl[]=identifier&fl[]=mediatype&rows=100&output=json";
       const res = await fetch(searchUrl);
       const data = await res.json();
-      return (data.response?.docs || []).map(doc => doc.identifier);
+      const docs = (data.response && data.response.docs) ? data.response.docs : [];
+      if (docs.length > 0) {
+        return docs.map(d => d.identifier);
+      }
     }
+    return [];
   }
 
   // Resolve MP4 files and exact durations for every item in the list
