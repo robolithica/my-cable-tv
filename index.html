@@ -72,19 +72,8 @@
   const CHANNELS = [
     {
       number: 1,
-      name: "CARTOONS",
-      // Paste the full list path or URL (e.g., "/lists/6/cartoons")
-      listId: "/lists/6/cartoons"
-    },
-    {
-      number: 3,
-      name: "MY LIST 2",
-      listId: "/lists/2/your-list-slug"
-    },
-    {
-      number: 4,
-      name: "FAVORITES",
-      isFavorites: true
+      name: "CARTOONS TEST",
+      items: ["cartoon-classics-vol-6-25-favorite-cartoons-3-hours"]
     }
   ];
 
@@ -122,6 +111,8 @@
   }
 
   async function fetchListIdentifiers(ch) {
+        if (Array.isArray(ch.items) && ch.items.length > 0) return ch.items;
+
     const { user, listNum, slug, slugHyphen } = parseListTarget(ch);
 
     if (ch.isFavorites || String(ch.listId).includes("tab=favorites")) {
