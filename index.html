@@ -52,7 +52,8 @@
     <button id="power-btn" autofocus>TURN TV ON</button>
   </div>
 
-  <video id="tv-player" playsinline webkit-playsinline preload="auto"></video>
+    <video id="tv-player" playsinline webkit-playsinline preload="auto"></video>
+
 
   <div id="osd">
     <div id="channel-info" class="channel-bug">CH 01 - LOADING...</div>
@@ -84,10 +85,11 @@
     }
   ];
 
-  const IA_HOST = "https://archive" + ".org";
+    const IA_HOST = "https://archive" + ".org";
   let currentChannelIdx = 0;
   let currentSchedulePos = 0;
   const playlistCache = {};
+  let accountItemsCache = null;
   let osdTimeout;
 
   const video = document.getElementById("tv-player");
@@ -112,74 +114,83 @@
     return arr;
   }
 
-  function parseListTarget(ch) {
-    let user = ARCHIVE_USERNAME.replace(/^@/, "").trim();
-    let raw = String(ch.listId || "").trim();
-    const fullMatch = raw.match(/\/lists\/(\d+)(?:\/([^\/?#]+))?/);
-    const listNum = fullMatch ? fullMatch[1] : raw;
-    let rawSlug = (fullMatch && fullMatch[2]) ? fullMatch[2] : "";
-    try { rawSlug = decodeURIComponent(rawSlug); } catch (e) {}
-
-    const slugSingle = rawSlug.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-    const slugDouble = rawSlug.toLowerCase().replace(/[^a-z0-9]/g, "_").replace(/^_+|_+$/g, "");
-    const slugHyphen = rawSlug.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-
-    return { user, listNum, slugSingle, slugDouble, slugHyphen };
+  function parseListNumber(ch) {
+    const raw = String(ch.listId || "").trim();
+    const match = raw.match(/\/lists\/(\d+)/);
+    return match ? match[1] : raw;
   }
 
-  async function fetchListIdentifiers(ch) {
-    if (Array.isArray(ch.items) && ch.items.length > 0) return ch.items;
-    const { user, listNum, slugSingle, slugDouble, slugHyphen } = parseListTarget(ch);
-    const parentId = `"@${user}"`;
+  async function getAllAccountListItems() {
+    if (accountItemsCache) return accountItemsCache;
+    const user = ARCHIVE_USERNAME.replace(/^@/, "").trim();
+    const rawQ = `simplelists__catchall:@${user}`;
+    const searchUrl = IA_HOST + "/advancedsearch.php?q=" + encodeURIComponent(rawQ) + "&fl[]=identifier&rows=300&output=json";
+    const res = await fetch(searchUrl);
+    const data = await res.json();
+    const docs = (data.response && data.response.docs) ? data.response.docs : [];
 
-    const candidateFields = Array.from(new Set([
-      slugSingle ? `simplelists__${slugSingle}` : null,
-      slugDouble ? `simplelists__${slugDouble}` : null,
-      slugHyphen ? `simplelists__${slugHyphen}` : null,
-      `simplelists__list_${listNum}`,
-      `simplelists__${listNum}`
-    ].filter(Boolean)));
-
-    for (const field of candidateFields) {
+    const itemsWithLists = [];
+    for (const doc of docs) {
       try {
-        const rawQ = `${field}:${parentId}`;
-        const searchUrl = IA_HOST + "/advancedsearch.php?q=" + encodeURIComponent(rawQ) + "&fl[]=identifier&rows=200&output=json";
-        const res = await fetch(searchUrl);
-        if (!res.ok) continue;
-        const data = await res.json();
-        const docs = (data.response && data.response.docs) ? data.response.docs : [];
-        if (docs.length > 0) return docs.map(d => d.identifier);
-      } catch (err) {}
+        const metaRes = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(doc.identifier));
+        const meta = await metaRes.json();
+        const sl = meta.simplelists || (meta.metadata && meta.metadata.simplelists) || {};
+        itemsWithLists.push({ id: doc.identifier, meta: meta, simplelists: sl });
+      } catch (e) {}
     }
-    return [];
+    accountItemsCache = itemsWithLists;
+    return itemsWithLists;
   }
 
   async function loadChannelData(idx) {
     if (playlistCache[idx]) return playlistCache[idx];
     const ch = CHANNELS[idx];
     const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
-    const identifiers = await fetchListIdentifiers(ch);
-    if (!identifiers.length) throw new Error("LIST EMPTY OR PRIVATE");
+    const targetListNum = parseListNumber(ch);
+    const userKey = "@" + ARCHIVE_USERNAME.replace(/^@/, "").trim();
+
+    const allItems = await getAllAccountListItems();
+    if (!allItems.length) throw new Error("NO LIST ITEMS FOUND ON ACCOUNT");
+
+    const allListKeys = new Set();
+    for (const item of allItems) {
+      Object.keys(item.simplelists || {}).forEach(k => allListKeys.add(k));
+    }
+    const sortedKeys = Array.from(allListKeys).sort();
+
+    let finalItems = allItems.filter(item => {
+      const sl = item.simplelists || {};
+      return Object.entries(sl).some(([key, val]) => {
+        const belongsToUser = Array.isArray(val) ? val.includes(userKey) : String(val).includes(userKey);
+        if (!belongsToUser) return false;
+        return key === targetListNum || key === `list_${targetListNum}` || key.endsWith(`_${targetListNum}`);
+      });
+    });
+
+    if (!finalItems.length && sortedKeys.length > 0) {
+      const keyForChannel = sortedKeys[idx % sortedKeys.length];
+      finalItems = allItems.filter(item => item.simplelists && item.simplelists[keyForChannel]);
+    }
+
+    if (!finalItems.length) throw new Error("NO ITEMS IN THIS LIST");
 
     showOSD(`${chLabel} (BUILDING SCHEDULE...)`);
     const daySeed = Math.floor(Date.now() / 86400000) + ch.number;
     const seriesBuckets = [];
 
-    for (const id of identifiers) {
-      try {
-        const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(id));
-        const data = await res.json();
-        const itemTitle = (data.metadata && data.metadata.title) ? data.metadata.title : id;
-        const mp4Files = (data.files || []).filter(f => f.name && f.name.toLowerCase().endsWith(".mp4") && parseFloat(f.length) > 0);
-        if (mp4Files.length > 0) {
-          const episodes = mp4Files.map(mp4 => ({
-            title: mp4Files.length > 1 ? mp4.name.replace(/\.mp4$/i, "") : itemTitle,
-            url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(mp4.name),
-            duration: parseFloat(mp4.length)
-          }));
-          seriesBuckets.push(seededShuffle(episodes, daySeed + seriesBuckets.length));
-        }
-      } catch (err) {}
+    for (const entry of finalItems) {
+      const data = entry.meta;
+      const id = entry.id;
+      const itemTitle = (data.metadata && data.metadata.title) ? data.metadata.title : id;
+      const mp4Files = (data.files || []).filter(f => f.name && f.name.toLowerCase().endsWith(".mp4") && parseFloat(f.length) > 0);
+      if (mp4Files.length > 0) {
+        const episodes = mp4Files.map(mp4 => ({
+          title: mp4Files.length > 1 ? mp4.name.replace(/\.mp4$/i, "") : itemTitle,
+          url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(mp4.name),
+          duration: parseFloat(mp4.length)
+        }));
+        seriesBuckets.push(seededShuffle(episodes, daySeed + seriesBuckets.length));
+      }
     }
 
     const shuffledBuckets = seededShuffle(seriesBuckets, daySeed);
@@ -264,7 +275,8 @@
   });
   window.addEventListener("keydown", (e) => {
     if (powerScreen.style.display !== "none") return;
-else if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); tuneChannel(currentChannelIdx - 1); }
+    if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); tuneChannel(currentChannelIdx + 1); }
+    else if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); tuneChannel(currentChannelIdx - 1); }
   });
   video.addEventListener("click", () => showOSD());
 </script>
