@@ -88,7 +88,7 @@
   ];
 
   // =========================================================
-  // 2. ENGINE (COMPLETE & FIXED)
+  // 2. ENGINE (DIRECT SIMPLE LISTS API + ITEM PAGE RESOLVER)
   // =========================================================
   const IA_HOST = "https://archive" + ".org";
   let currentChannelIdx = 0;
@@ -116,6 +116,7 @@
     return { user, listNum };
   }
 
+  // Pulls every item page identifier from the list
   async function fetchListIdentifiers(ch) {
     const { user, listNum } = parseListTarget(ch);
 
@@ -126,36 +127,64 @@
       return items.filter(i => i.mediatype === "movies").map(i => i.identifier);
     }
 
-    const parentId = "@" + user;
-    const queries = [
-      `simplelists__${listNum}:${parentId}`,
-      `simplelists__list_${listNum}:${parentId}`,
-      `simplelists__catchall:${parentId}`
-    ];
-
-    for (const rawQ of queries) {
-      const searchUrl = IA_HOST + "/advancedsearch.php?q=" + encodeURIComponent(rawQ) + "&fl[]=identifier&fl[]=mediatype&rows=100&output=json";
-      const res = await fetch(searchUrl);
-      const data = await res.json();
-      const docs = (data.response && data.response.docs) ? data.response.docs : [];
-      if (docs.length > 0) {
-        return docs.map(d => d.identifier);
+    // 1. Primary: Archive.org Simple Lists REST endpoint
+    try {
+      const listApiUrl = `${IA_HOST}/services/users/@${encodeURIComponent(user)}/lists/${encodeURIComponent(listNum)}`;
+      const res = await fetch(listApiUrl);
+      if (res.ok) {
+        const json = await res.json();
+        const rawItems = json.value?.members || json.members || json.items || json.value?.items || [];
+        const ids = rawItems
+          .map(m => typeof m === "string" ? m : (m.identifier || m.id || m.item))
+          .filter(Boolean);
+        if (ids.length > 0) return ids;
       }
+    } catch (e) {
+      console.warn("SimpleLists REST lookup skipped:", e);
     }
+
+    // 2. Fallback: User account metadata file (stores public simplelists)
+    try {
+      const userMetaUrl = `${IA_HOST}/metadata/@${encodeURIComponent(user)}`;
+      const res = await fetch(userMetaUrl);
+      if (res.ok) {
+        const data = await res.json();
+        const listsObj = data.metadata?.simplelists || data.simplelists || {};
+        const targetList = listsObj[listNum] || listsObj[`list_${listNum}`];
+        if (targetList && Array.isArray(targetList.members)) {
+          return targetList.members.map(m => typeof m === "string" ? m : m.identifier).filter(Boolean);
+        }
+      }
+    } catch (e) {
+      console.warn("User metadata lookup skipped:", e);
+    }
+
     return [];
   }
 
+  // Visits each item page's metadata JSON to find the MP4 video file
   async function loadChannelData(idx) {
     if (playlistCache[idx]) return playlistCache[idx];
     const ch = CHANNELS[idx];
+    const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
+
     const identifiers = await fetchListIdentifiers(ch);
+    if (!identifiers.length) {
+      throw new Error("LIST EMPTY OR PRIVATE (0 ITEMS)");
+    }
+
+    showOSD(`${chLabel} (LOADING ${identifiers.length} SHOWS...)`);
     const resolved = [];
 
     for (const id of identifiers) {
       try {
         const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(id));
         const data = await res.json();
-        const mp4 = data.files ? data.files.find(f => f.name && f.name.toLowerCase().endsWith(".mp4") && f.length) : null;
+        // Match any MP4 derivative or original MP4 file on that item's page
+        const mp4 = data.files ? data.files.find(f =>
+          f.name && f.name.toLowerCase().endsWith(".mp4") && parseFloat(f.length) > 0
+        ) : null;
+
         if (mp4) {
           resolved.push({
             title: (data.metadata && data.metadata.title) ? data.metadata.title : id,
@@ -167,6 +196,7 @@
         console.warn("Skipped item:", id, err);
       }
     }
+
     playlistCache[idx] = resolved;
     return resolved;
   }
@@ -180,7 +210,7 @@
     try {
       const playlist = await loadChannelData(currentChannelIdx);
       if (!playlist.length) {
-        showOSD(`${chLabel} - NO PLAYABLE MP4s FOUND`);
+        showOSD(`${chLabel} - ITEMS FOUND, BUT NO MP4s ON PAGES`);
         return;
       }
 
@@ -207,7 +237,7 @@
         video.play().catch(() => {});
       };
     } catch (e) {
-      showOSD(`${chLabel} - ERROR: ${e.message}`);
+      showOSD(`${chLabel} - ${e.message}`);
     }
   }
 
