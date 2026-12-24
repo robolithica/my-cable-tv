@@ -19,12 +19,12 @@
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .channel-bug {
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.85);
       border: 2px solid #0f0; color: #0f0;
-      padding: 10px 18px; font-size: 1.4rem; font-weight: bold;
+      padding: 10px 18px; font-size: 1.3rem; font-weight: bold;
       text-shadow: 0 0 6px #0f0;
       transition: opacity 0.4s ease;
-      max-width: 80%;
+      max-width: 85%;
     }
     .controls { pointer-events: auto; display: flex; gap: 12px; align-self: flex-end; }
     button {
@@ -55,7 +55,7 @@
   <video id="tv-player" playsinline webkit-playsinline></video>
 
   <div id="osd">
-    <div id="channel-info" class="channel-bug">CH 02 - LOADING...</div>
+    <div id="channel-info" class="channel-bug">CH 01 - LOADING...</div>
     <div class="controls">
       <button id="ch-down">CH -</button>
       <button id="ch-up">CH +</button>
@@ -65,15 +65,14 @@
 
 <script>
   // =========================================================
-  // 1. ENTER YOUR ARCHIVE.ORG USERNAME AND LISTS HERE
+  // 1. YOUR ARCHIVE.ORG USERNAME AND CHANNELS
   // =========================================================
-  const ARCHIVE_USERNAME = "robolithic"; // Without the @ symbol
+  const ARCHIVE_USERNAME = "robolithic";
 
   const CHANNELS = [
     {
       number: 1,
       name: "CARTOONS",
-      // Use the list number or slug from your list URL: /lists/1/slug -> "1"
       listId: "/lists/6/cartoons"
     },
     {
@@ -84,14 +83,14 @@
     {
       number: 4,
       name: "FAVORITES",
-      // Set isFavorites: true to pull your main Favorites list instead
       isFavorites: true
     }
   ];
 
   // =========================================================
-  // 2. ENGINE (PULLS LISTS & SYNCS TO LIVE CLOCK)
+  // 2. ENGINE (COMPLETE & FIXED)
   // =========================================================
+  const IA_HOST = "https://archive" + ".org";
   let currentChannelIdx = 0;
   const playlistCache = {};
   let osdTimeout;
@@ -104,10 +103,19 @@
     if (text) infoBox.textContent = text;
     infoBox.classList.remove("hidden");
     clearTimeout(osdTimeout);
-    osdTimeout = setTimeout(() => infoBox.classList.add("hidden"), 4500);
+    osdTimeout = setTimeout(() => infoBox.classList.add("hidden"), 5000);
   }
 
-  // Query Archive.org for all item IDs inside your list or favorites
+  function parseListTarget(ch) {
+    let user = ARCHIVE_USERNAME.replace(/^@/, "").trim();
+    let raw = String(ch.listId || "").trim();
+    const userMatch = raw.match(/\/@([^\/?#]+)/);
+    const listMatch = raw.match(/\/lists\/(\d+)/);
+    if (userMatch) user = userMatch[1];
+    const listNum = listMatch ? listMatch[1] : raw;
+    return { user, listNum };
+  }
+
   async function fetchListIdentifiers(ch) {
     const { user, listNum } = parseListTarget(ch);
 
@@ -137,7 +145,6 @@
     return [];
   }
 
-  // Resolve MP4 files and exact durations for every item in the list
   async function loadChannelData(idx) {
     if (playlistCache[idx]) return playlistCache[idx];
     const ch = CHANNELS[idx];
@@ -146,13 +153,13 @@
 
     for (const id of identifiers) {
       try {
-        const res = await fetch(`https://archive.org{encodeURIComponent(id)}`);
+        const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(id));
         const data = await res.json();
-        const mp4 = data.files?.find(f => f.name.endsWith(".mp4") && f.length);
+        const mp4 = data.files ? data.files.find(f => f.name && f.name.toLowerCase().endsWith(".mp4") && f.length) : null;
         if (mp4) {
           resolved.push({
-            title: data.metadata?.title || id,
-            url: `https://archive.org{encodeURIComponent(id)}/${encodeURIComponent(mp4.name)}`,
+            title: (data.metadata && data.metadata.title) ? data.metadata.title : id,
+            url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(mp4.name),
             duration: parseFloat(mp4.length)
           });
         }
@@ -167,7 +174,7 @@
   async function tuneChannel(idx) {
     currentChannelIdx = (idx + CHANNELS.length) % CHANNELS.length;
     const ch = CHANNELS[currentChannelIdx];
-    const chLabel = `CH ${String(ch.number).padStart(2, '0')} - ${ch.name}`;
+    const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
     showOSD(`${chLabel} (FETCHING LIST...)`);
 
     try {
@@ -200,7 +207,7 @@
         video.play().catch(() => {});
       };
     } catch (e) {
-      showOSD(`${chLabel} - LIST ERROR (CHECK PUBLIC SETTING)`);
+      showOSD(`${chLabel} - ERROR: ${e.message}`);
     }
   }
 
