@@ -134,10 +134,7 @@
   // =========================================================
   // PASTE YOUR TWO ARCHIVE.ORG COMMERCIAL PAGE IDS HERE LATER:
   // =========================================================
-  const COMMERCIAL_PAGES = {
-    sec30: "", // e.g. "my-30-second-commercials"
-    sec60: ""  // e.g. "my-1-minute-commercials"
-  };
+    const COMMERCIALS_ITEM_ID = ""; // Paste your single commercial page ID here later
 
   const IA_HOST = "https://archive" + ".org";
   let CHANNELS = [];
@@ -217,39 +214,49 @@
   }
 
   // Loads 30s and 60s commercial pools from your two Archive.org pages
-  async function loadCommercialPools() {
+   async function loadCommercialPools() {
     if (commercialPools) return commercialPools;
-    const pools = { sec30: [], sec60: [] };
-
-    for (const key of ["sec30", "sec60"]) {
-      const id = extractItemId(COMMERCIAL_PAGES[key]);
-      if (!id) continue;
-      try {
-        const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(id));
-        const data = await res.json();
-        const isPlayableExt = (name) => /\.(mp4|m4v|mov|webm)$/i.test(name);
-        const files = (data.files || []).filter(f => f.name && isPlayableExt(f.name) && parseFloat(f.length) > 0);
-        const universal = files.filter(f => /\.(mp4|m4v|mov)$/i.test(f.name));
-        const chosen = universal.length > 0 ? universal : files;
-
-        pools[key] = chosen.map(vid => ({
-          title: vid.name.split("/").pop().replace(/\.(mp4|m4v|mov|webm)$/i, "").replace(/_/g, " "),
-          url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(vid.name),
-          duration: Math.round(parseFloat(vid.length)) || (key === "sec60" ? 60 : 30)
-        }));
-      } catch (e) {
-        console.warn("Commercial pool skipped:", key, e);
-      }
+    const pools = { "30": [], "100": [], "MT": [] };
+    const id = extractItemId(COMMERCIALS_ITEM_ID);
+    if (!id) {
+      commercialPools = pools;
+      return pools;
     }
+
+    try {
+      const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(id));
+      const data = await res.json();
+      const isPlayableExt = (name) => /\.(mp4|m4v|mov|webm)$/i.test(name);
+      const files = (data.files || []).filter(f => f.name && isPlayableExt(f.name) && parseFloat(f.length) > 0);
+      const universal = files.filter(f => /\.(mp4|m4v|mov)$/i.test(f.name));
+      const chosen = universal.length > 0 ? universal : files;
+
+      for (const vid of chosen) {
+        const rawName = vid.name.split("/").pop().replace(/\.(mp4|m4v|mov|webm)$/i, "");
+        const upper = rawName.toUpperCase();
+        const entry = {
+          title: rawName.replace(/_/g, " "),
+          url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(vid.name),
+          duration: Math.round(parseFloat(vid.length)) || 30
+        };
+
+        if (upper.startsWith("100")) pools["100"].push(entry);
+        else if (upper.startsWith("30")) pools["30"].push(entry);
+        else if (upper.startsWith("MT")) pools["MT"].push(entry);
+      }
+    } catch (e) {
+      console.warn("Commercial pool error:", e);
+    }
+
     commercialPools = pools;
     return pools;
   }
 
-  // Picks a non-repeating random commercial of requested length (30 or 60)
-  function pickCommercial(pools, lengthSec) {
-    const primary = lengthSec >= 50 ? pools.sec60 : pools.sec30;
-    const backup = lengthSec >= 50 ? pools.sec30 : pools.sec60;
-    const pool = primary.length > 0 ? primary : backup;
+  function pickCommercial(pools, tag) {
+    const key = String(tag).toUpperCase();
+    const primary = pools[key] || [];
+    const fallback = [...pools["30"], ...pools["100"], ...pools["MT"]];
+    const pool = primary.length > 0 ? primary : fallback;
     if (!pool.length) return null;
 
     const fresh = pool.filter(ad => !recentAdUrls.includes(ad.url));
@@ -257,15 +264,15 @@
     const picked = candidates[Math.floor(Math.random() * candidates.length)];
 
     recentAdUrls.push(picked.url);
-    if (recentAdUrls.length > 12) recentAdUrls.shift();
+    if (recentAdUrls.length > 15) recentAdUrls.shift();
     return picked;
   }
 
-  // Builds the exact ad list for a break recipe like [60, 30] or [60, 60]
-  function buildRecipePod(pools, adLengths) {
-    if (!pools || (!pools.sec30.length && !pools.sec60.length)) return [];
-    return (adLengths || []).map(len => pickCommercial(pools, len)).filter(Boolean);
+  function buildRecipePod(pools, adTags) {
+    if (!pools) return [];
+    return (adTags || []).map(tag => pickCommercial(pools, tag)).filter(Boolean);
   }
+
 
   // Plays a commercial pod back-to-back, then runs onComplete()
   function playCommercialPod(pod, chLabel, onComplete) {
@@ -340,8 +347,8 @@
     const maxEpisodes = Math.max(0, ...shuffledBuckets.map(b => b.length));
     const rotatedSchedule = [];
 
-    const recipeAdSeconds = (ch.breaks || []).reduce(
-      (total, b) => total + (b.ads || []).reduce((s, sec) => s + sec, 0),
+        const recipeAdSeconds = (ch.breaks || []).reduce(
+      (total, b) => total + (b.ads || []).reduce((s, tag) => s + (String(tag).toUpperCase() === "MT" ? 120 : (Number(tag) || 30)), 0),
       0
     );
 
