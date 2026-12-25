@@ -186,7 +186,10 @@
     return rotatedSchedule;
   }
 
+    let standbyTimer = null;
+
   function playScheduledSlot(idx, slotIndex, seekTime) {
+    clearTimeout(standbyTimer);
     const ch = CHANNELS[idx];
     const playlist = playlistCache[idx];
     if (!playlist || !playlist.length) return;
@@ -194,6 +197,19 @@
     currentSchedulePos = slotIndex % playlist.length;
     const selectedItem = playlist[currentSchedulePos];
     const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
+
+    if (seekTime >= selectedItem.duration) {
+      const waitSec = selectedItem.slotDuration - seekTime;
+      const nextSlot = playlist[(currentSchedulePos + 1) % playlist.length];
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      showOSD(`${chLabel} | INTERMISSION • UP NEXT: ${nextSlot.title}`);
+      standbyTimer = setTimeout(() => {
+        playScheduledSlot(idx, currentSchedulePos + 1, 0);
+      }, waitSec * 1000);
+      return;
+    }
 
     showOSD(`${chLabel} | ${selectedItem.title}`);
     video.src = selectedItem.url;
@@ -214,6 +230,7 @@
   }
 
   async function tuneChannel(idx) {
+    clearTimeout(standbyTimer);
     if (!CHANNELS.length) return;
     currentChannelIdx = (idx + CHANNELS.length) % CHANNELS.length;
     const ch = CHANNELS[currentChannelIdx];
@@ -223,30 +240,48 @@
     try {
       const playlist = await loadChannelData(currentChannelIdx);
       if (!playlist.length) {
-        showOSD(`${chLabel} - NO MP4s FOUND`);
+        showOSD(`${chLabel} - NO PLAYABLE VIDEOS FOUND`);
         return;
       }
-      const totalLoopSeconds = playlist.reduce((sum, item) => sum + item.duration, 0);
+
+      const totalLoopSeconds = playlist.reduce((sum, item) => sum + item.slotDuration, 0);
       const nowSeconds = Math.floor(Date.now() / 1000);
-      let positionInLoop = nowSeconds % totalLoopSeconds;
+      const halfHourEpoch = Math.floor(nowSeconds / 1800) * 1800;
+      const secondsIntoCurrentHalfHour = nowSeconds - halfHourEpoch;
+
+      let positionInLoop = halfHourEpoch % totalLoopSeconds;
       let slotIndex = 0;
-      let seekTime = 0;
 
       for (let i = 0; i < playlist.length; i++) {
-        if (positionInLoop < playlist[i].duration) {
+        if (positionInLoop < playlist[i].slotDuration) {
           slotIndex = i;
-          seekTime = positionInLoop;
           break;
         }
-        positionInLoop -= playlist[i].duration;
+        positionInLoop -= playlist[i].slotDuration;
       }
+
+      const seekTime = positionInLoop + secondsIntoCurrentHalfHour;
       playScheduledSlot(currentChannelIdx, slotIndex, seekTime);
     } catch (e) {
       showOSD(`${chLabel} - ${e.message}`);
     }
   }
 
-  video.addEventListener("ended", () => playScheduledSlot(currentChannelIdx, currentSchedulePos + 1, 0));
+  video.addEventListener("ended", () => {
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    const nextHalfHour = (Math.floor(nowSeconds / 1800) + 1) * 1800;
+    const waitMs = Math.max(1000, (nextHalfHour - nowSeconds) * 1000);
+    const ch = CHANNELS[currentChannelIdx];
+    const playlist = playlistCache[currentChannelIdx];
+    const nextSlot = playlist[(currentSchedulePos + 1) % playlist.length];
+
+    showOSD(`CH ${String(ch.number).padStart(2, "0")} - ${ch.name} | INTERMISSION • NEXT: ${nextSlot.title}`);
+    clearTimeout(standbyTimer);
+    standbyTimer = setTimeout(() => {
+      playScheduledSlot(currentChannelIdx, currentSchedulePos + 1, 0);
+    }, waitMs);
+  });
+
   video.addEventListener("error", () => setTimeout(() => playScheduledSlot(currentChannelIdx, currentSchedulePos + 1, 0), 1500));
 
     const guideOverlay = document.getElementById("guide-overlay");
@@ -257,30 +292,31 @@
     return new Date(unixSec * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   }
 
-  function getChannelLineupSnapshot(idx, count = 3) {
+    function getChannelLineupSnapshot(idx, count = 3) {
     const playlist = playlistCache[idx];
     if (!playlist || !playlist.length) return [];
 
-    const totalLoopSeconds = playlist.reduce((sum, item) => sum + item.duration, 0);
+    const totalLoopSeconds = playlist.reduce((sum, item) => sum + item.slotDuration, 0);
     const nowSeconds = Math.floor(Date.now() / 1000);
-    let positionInLoop = nowSeconds % totalLoopSeconds;
+    const halfHourEpoch = Math.floor(nowSeconds / 1800) * 1800;
+    const secondsIntoCurrentHalfHour = nowSeconds - halfHourEpoch;
 
+    let positionInLoop = halfHourEpoch % totalLoopSeconds;
     let slotIndex = 0;
-    let elapsedInCurrent = 0;
+
     for (let i = 0; i < playlist.length; i++) {
-      if (positionInLoop < playlist[i].duration) {
+      if (positionInLoop < playlist[i].slotDuration) {
         slotIndex = i;
-        elapsedInCurrent = positionInLoop;
         break;
       }
-      positionInLoop -= playlist[i].duration;
+      positionInLoop -= playlist[i].slotDuration;
     }
 
     const upcoming = [];
-    let cursorStart = nowSeconds - elapsedInCurrent;
+    let cursorStart = nowSeconds - (positionInLoop + secondsIntoCurrentHalfHour);
     for (let step = 0; step < count; step++) {
       const item = playlist[(slotIndex + step) % playlist.length];
-      const cursorEnd = cursorStart + item.duration;
+      const cursorEnd = cursorStart + item.slotDuration;
       upcoming.push({
         label: step === 0 ? "ON NOW" : "NEXT",
         timeRange: `${formatTime(cursorStart)} – ${formatTime(cursorEnd)}`,
@@ -290,6 +326,7 @@
     }
     return upcoming;
   }
+
 
   async function renderGuide() {
     guideClock.textContent = "TV GUIDE • " + formatTime(Math.floor(Date.now() / 1000));
