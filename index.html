@@ -14,7 +14,7 @@
     }
     video { width: 100%; height: 100%; object-fit: contain; background: #000; }
 
-    /* Standby / Bumper Screen between end of show and :00/:30 */
+    /* Standby / Bumper Screen between end of show and next :05 mark */
     #standby-screen {
       position: fixed; inset: 0;
       background: radial-gradient(circle at center, #142214 0%, #050505 100%);
@@ -23,7 +23,7 @@
     }
     #standby-screen.active { display: flex; }
     #standby-img {
-      max-width: 75vw; max-height: 55vh;
+      max-width: 75vw; max-height: 48vh;
       border: 3px solid #0f0; border-radius: 8px;
       display: none;
     }
@@ -31,7 +31,12 @@
       font-size: 2rem; color: #0f0; font-weight: bold;
       text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
     }
-    #standby-next { font-size: 1.3rem; color: #ddd; max-width: 80%; }
+    #standby-next { font-size: 1.35rem; color: #eee; max-width: 80%; }
+    #standby-countdown {
+      font-size: 1.7rem; color: #9f9; font-weight: bold;
+      border: 2px solid #0f0; padding: 8px 20px; border-radius: 6px;
+      background: rgba(0, 255, 0, 0.08);
+    }
 
     #osd {
       position: fixed; inset: 5%;
@@ -100,7 +105,7 @@
 
   <div id="power-screen">
     <h1>ARCHIVE CABLE NETWORK</h1>
-    <p>Touch, D-Pad Up/Down, or LB/RB to Change Channels</p>
+    <p>Touch, D-Pad Up/Down, or Page Up/Down to Change Channels</p>
     <button id="power-btn" autofocus>TURN TV ON</button>
   </div>
 
@@ -109,7 +114,8 @@
   <div id="standby-screen">
     <img id="standby-img" alt="Station Standby" />
     <div id="standby-title">PLEASE STAND BY</div>
-    <div id="standby-next">UP NEXT AT :00 / :30</div>
+    <div id="standby-next">UP NEXT</div>
+    <div id="standby-countdown">STARTS IN 00:00</div>
   </div>
 
   <div id="osd">
@@ -131,22 +137,15 @@
   </div>
 
 <script>
-  // =========================================================
-  // PASTE YOUR TWO ARCHIVE.ORG COMMERCIAL PAGE IDS HERE LATER:
-  // =========================================================
-    const COMMERCIALS_ITEM_ID = "80breaks"; // Paste your single commercial page ID here later
-
   const IA_HOST = "https://archive" + ".org";
+  const SNAP_SECONDS = 300; // 5-minute clock grid (:00, :05, :10, :15...)
+
   let CHANNELS = [];
   let currentChannelIdx = 0;
-  let currentSchedulePos = 0;
   const playlistCache = {};
-  let commercialPools = null;
-  let recentAdUrls = [];
   let osdTimeout = null;
   let standbyTimer = null;
-  let activeBreakTimers = [];
-  let isPlayingCommercial = false;
+  let countdownInterval = null;
 
   const video = document.getElementById("tv-player");
   const infoBox = document.getElementById("channel-info");
@@ -155,6 +154,7 @@
   const standbyImg = document.getElementById("standby-img");
   const standbyTitle = document.getElementById("standby-title");
   const standbyNext = document.getElementById("standby-next");
+  const standbyCountdown = document.getElementById("standby-countdown");
   const guideOverlay = document.getElementById("guide-overlay");
   const guideList = document.getElementById("guide-list");
   const guideClock = document.getElementById("guide-clock");
@@ -168,11 +168,27 @@
 
   function clearAllTimers() {
     clearTimeout(standbyTimer);
-    activeBreakTimers.forEach(t => clearTimeout(t));
-    activeBreakTimers = [];
+    clearInterval(countdownInterval);
   }
 
-  function showStandby(ch, nextShowTitle, startTimeStr) {
+  function formatTime(unixSec) {
+    return new Date(unixSec * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+
+  function formatCountdown(secLeft) {
+    const clamped = Math.max(0, Math.ceil(secLeft));
+    const m = String(Math.floor(clamped / 60)).padStart(2, "0");
+    const s = String(clamped % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function getMidnightAnchorSec() {
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return Math.floor(midnight.getTime() / 1000);
+  }
+
+  function showStandby(ch, nextShowTitle, targetUnixSec) {
     video.pause();
     video.removeAttribute("src");
     video.load();
@@ -183,12 +199,22 @@
     } else {
       standbyImg.style.display = "none";
     }
+
     standbyTitle.textContent = `CH ${String(ch.number).padStart(2, "0")} • ${ch.name}`;
-    standbyNext.textContent = `UP NEXT AT ${startTimeStr}: ${nextShowTitle}`;
+    standbyNext.textContent = `UP NEXT AT ${formatTime(targetUnixSec)}: ${nextShowTitle}`;
     standbyScreen.classList.add("active");
+
+    const updateTick = () => {
+      const remaining = targetUnixSec - (Date.now() / 1000);
+      standbyCountdown.textContent = `STARTS IN ${formatCountdown(remaining)}`;
+    };
+    updateTick();
+    clearInterval(countdownInterval);
+    countdownInterval = setInterval(updateTick, 500);
   }
 
   function hideStandby() {
+    clearInterval(countdownInterval);
     standbyScreen.classList.remove("active");
   }
 
@@ -209,104 +235,6 @@
     return match ? match[1] : str;
   }
 
-  function formatTime(unixSec) {
-    return new Date(unixSec * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  }
-
-  // Loads 30s and 60s commercial pools from your two Archive.org pages
-   async function loadCommercialPools() {
-    if (commercialPools) return commercialPools;
-    const pools = { "30": [], "100": [], "MT": [] };
-    const id = extractItemId(COMMERCIALS_ITEM_ID);
-    if (!id) {
-      commercialPools = pools;
-      return pools;
-    }
-
-    try {
-      const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(id));
-      const data = await res.json();
-      const isPlayableExt = (name) => /\.(mp4|m4v|mov|webm)$/i.test(name);
-      const files = (data.files || []).filter(f => f.name && isPlayableExt(f.name) && parseFloat(f.length) > 0);
-      const universal = files.filter(f => /\.(mp4|m4v|mov)$/i.test(f.name));
-      const chosen = universal.length > 0 ? universal : files;
-
-      for (const vid of chosen) {
-        const rawName = vid.name.split("/").pop().replace(/\.(mp4|m4v|mov|webm)$/i, "");
-        const upper = rawName.toUpperCase();
-        const entry = {
-          title: rawName.replace(/_/g, " "),
-          url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(vid.name),
-          duration: Math.round(parseFloat(vid.length)) || 30
-        };
-
-        if (upper.startsWith("100")) pools["100"].push(entry);
-        else if (upper.startsWith("30")) pools["30"].push(entry);
-        else if (upper.startsWith("MT")) pools["MT"].push(entry);
-      }
-    } catch (e) {
-      console.warn("Commercial pool error:", e);
-    }
-
-    commercialPools = pools;
-    return pools;
-  }
-
-  function pickCommercial(pools, tag) {
-    const key = String(tag).toUpperCase();
-    const primary = pools[key] || [];
-    const fallback = [...pools["30"], ...pools["100"], ...pools["MT"]];
-    const pool = primary.length > 0 ? primary : fallback;
-    if (!pool.length) return null;
-
-    const fresh = pool.filter(ad => !recentAdUrls.includes(ad.url));
-    const candidates = fresh.length > 0 ? fresh : pool;
-    const picked = candidates[Math.floor(Math.random() * candidates.length)];
-
-    recentAdUrls.push(picked.url);
-    if (recentAdUrls.length > 15) recentAdUrls.shift();
-    return picked;
-  }
-
-  function buildRecipePod(pools, adTags) {
-    if (!pools) return [];
-    return (adTags || []).map(tag => pickCommercial(pools, tag)).filter(Boolean);
-  }
-
-
-  // Plays a commercial pod back-to-back, then runs onComplete()
-  function playCommercialPod(pod, chLabel, onComplete) {
-    if (!pod || !pod.length) {
-      isPlayingCommercial = false;
-      onComplete();
-      return;
-    }
-
-    hideStandby();
-    isPlayingCommercial = true;
-    let adIndex = 0;
-
-    const playNextAd = () => {
-      if (adIndex >= pod.length) {
-        isPlayingCommercial = false;
-        onComplete();
-        return;
-      }
-      const ad = pod[adIndex++];
-      showOSD(`${chLabel} | COMMERCIAL: ${ad.title}`);
-      video.src = ad.url;
-      video.load();
-      video.onended = playNextAd;
-      video.onerror = playNextAd;
-      video.onloadedmetadata = () => {
-        video.onloadedmetadata = null;
-        video.play().catch(() => {});
-      };
-    };
-
-    playNextAd();
-  }
-
   async function loadChannelData(idx) {
     if (playlistCache[idx]) return playlistCache[idx];
     const ch = CHANNELS[idx];
@@ -316,7 +244,7 @@
     if (!identifiers.length) throw new Error("NO ITEMS LISTED IN CHANNELS.JSON");
 
     showOSD(`${chLabel} (BUILDING SCHEDULE...)`);
-    const daySeed = Math.floor(Date.now() / 86400000) + ch.number;
+    const daySeed = Math.floor(getMidnightAnchorSec() / 86400) + ch.number;
     const seriesBuckets = [];
 
     for (const id of identifiers) {
@@ -326,8 +254,8 @@
         const itemTitle = (data.metadata && data.metadata.title) ? data.metadata.title : id;
         const isPlayableExt = (name) => /\.(mp4|m4v|mov|webm)$/i.test(name);
         const allValid = (data.files || []).filter(f => f.name && isPlayableExt(f.name) && parseFloat(f.length) > 0);
-        const universalFiles = allValid.filter(f => /\.(mp4|m4v|mov)$/i.test(f.name));
-        const chosenFiles = universalFiles.length > 0 ? universalFiles : allValid;
+        const mp4Files = allValid.filter(f => /\.mp4$/i.test(f.name));
+        const chosenFiles = mp4Files.length > 0 ? mp4Files : allValid;
 
         if (chosenFiles.length > 0) {
           const episodes = chosenFiles.map(vid => {
@@ -347,89 +275,103 @@
     const maxEpisodes = Math.max(0, ...shuffledBuckets.map(b => b.length));
     const rotatedSchedule = [];
 
-        const recipeAdSeconds = (ch.breaks || []).reduce(
-      (total, b) => total + (b.ads || []).reduce((s, tag) => s + (String(tag).toUpperCase() === "MT" ? 120 : (Number(tag) || 30)), 0),
-      0
-    );
-
     for (let round = 0; round < maxEpisodes; round++) {
       for (const bucket of shuffledBuckets) {
         if (bucket.length > 0) {
           const ep = bucket[round % bucket.length];
-          const dur = Number(ep.duration) || 1800;
-          const totalRuntimeWithAds = dur + recipeAdSeconds;
-          const slotDuration = Math.max(1800, Math.ceil(totalRuntimeWithAds / 1800) * 1800);
+          const dur = Number(ep.duration) || 1320;
+          // Snap slot length up to the next 5-minute (300s) multiple
+          const slotDuration = Math.max(SNAP_SECONDS, Math.ceil(dur / SNAP_SECONDS) * SNAP_SECONDS);
           rotatedSchedule.push({ ...ep, duration: dur, slotDuration });
         }
       }
     }
+
     playlistCache[idx] = rotatedSchedule;
     return rotatedSchedule;
   }
 
-  function enterStandbyUntilNextBoundary(idx, slotIndex) {
+  function getSchedulePosition(playlist) {
+    const totalLoopSeconds = playlist.reduce((sum, item) => sum + item.slotDuration, 0);
+    const nowSec = Math.floor(Date.now() / 1000);
+    const midnightSec = getMidnightAnchorSec();
+    const elapsedSinceMidnight = Math.max(0, nowSec - midnightSec);
+
+    let positionInLoop = elapsedSinceMidnight % totalLoopSeconds;
+    let slotIndex = 0;
+
+    for (let i = 0; i < playlist.length; i++) {
+      if (positionInLoop < playlist[i].slotDuration) {
+        slotIndex = i;
+        break;
+      }
+      positionInLoop -= playlist[i].slotDuration;
+    }
+
+    const slotStartUnix = nowSec - positionInLoop;
+    const slotEndUnix = slotStartUnix + playlist[slotIndex].slotDuration;
+
+    return {
+      slotIndex,
+      elapsedInSlot: positionInLoop,
+      slotStartUnix,
+      slotEndUnix
+    };
+  }
+
+  function enterStandbyUntilNextSlot(idx, slotIndex, nextStartUnix) {
+    clearAllTimers();
     const ch = CHANNELS[idx];
     const playlist = playlistCache[idx];
-    const nowSec = Math.floor(Date.now() / 1000);
-    const nextBoundary = (Math.floor(nowSec / 1800) + 1) * 1800;
-    const waitMs = Math.max(500, (nextBoundary - nowSec) * 1000);
-    const nextShow = playlist[(slotIndex + 1) % playlist.length];
+    const nextSlotIdx = (slotIndex + 1) % playlist.length;
+    const nextShow = playlist[nextSlotIdx];
     const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
+    const waitMs = Math.max(250, (nextStartUnix * 1000) - Date.now());
 
-    showStandby(ch, nextShow.title, formatTime(nextBoundary));
-    showOSD(`${chLabel} | UP NEXT AT ${formatTime(nextBoundary)}: ${nextShow.title}`);
+    showStandby(ch, nextShow.title, nextStartUnix);
+    showOSD(`${chLabel} | UP NEXT AT ${formatTime(nextStartUnix)}: ${nextShow.title}`);
 
-    clearAllTimers();
     standbyTimer = setTimeout(() => {
-      playScheduledSlot(idx, slotIndex + 1, 0);
+      if (currentChannelIdx === idx) {
+        playSlotAt(idx, nextSlotIdx, 0, nextStartUnix + nextShow.slotDuration);
+      }
     }, waitMs);
   }
 
-  function startShowSegment(idx, slotIndex, showSeekSec, activeBreaks, triggeredSet) {
+  function playSlotAt(idx, slotIndex, seekSec, slotEndUnix) {
+    clearAllTimers();
     const ch = CHANNELS[idx];
     const playlist = playlistCache[idx];
     const item = playlist[slotIndex % playlist.length];
     const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
 
+    if (seekSec >= item.duration) {
+      enterStandbyUntilNextSlot(idx, slotIndex, slotEndUnix);
+      return;
+    }
+
     hideStandby();
-    isPlayingCommercial = false;
     showOSD(`${chLabel} | ${item.title}`);
     video.src = item.url;
     video.load();
 
     video.onended = () => {
-      enterStandbyUntilNextBoundary(idx, slotIndex);
+      if (currentChannelIdx === idx) {
+        enterStandbyUntilNextSlot(idx, slotIndex, slotEndUnix);
+      }
     };
 
     video.onerror = () => {
-      setTimeout(() => playScheduledSlot(idx, slotIndex + 1, 0), 1500);
+      if (currentChannelIdx === idx) {
+        enterStandbyUntilNextSlot(idx, slotIndex, slotEndUnix);
+      }
     };
 
     const beginPlay = () => {
-      if (showSeekSec > 0 && showSeekSec < video.duration) {
-        video.currentTime = showSeekSec;
+      if (seekSec > 0 && seekSec < video.duration) {
+        video.currentTime = seekSec;
       }
       video.play().catch(() => {});
-
-      clearAllTimers();
-      activeBreaks.forEach((brk, bIdx) => {
-        if (triggeredSet.has(bIdx)) return;
-        const secUntilBreak = brk.atSeconds - showSeekSec;
-        if (secUntilBreak > 1) {
-          const timer = setTimeout(() => {
-            if (isPlayingCommercial || currentChannelIdx !== idx) return;
-            triggeredSet.add(bIdx);
-            const pausedAt = video.currentTime;
-            video.pause();
-            playCommercialPod(brk.pod, chLabel, () => {
-              if (currentChannelIdx === idx) {
-                startShowSegment(idx, slotIndex, pausedAt, activeBreaks, triggeredSet);
-              }
-            });
-          }, secUntilBreak * 1000);
-          activeBreakTimers.push(timer);
-        }
-      });
     };
 
     if (video.readyState >= 1) beginPlay();
@@ -439,52 +381,6 @@
         beginPlay();
       };
     }
-  }
-
-  async function playScheduledSlot(idx, slotIndex, wallElapsedInSlot) {
-    clearAllTimers();
-    const ch = CHANNELS[idx];
-    const playlist = playlistCache[idx];
-    if (!playlist || !playlist.length) return;
-
-    currentSchedulePos = slotIndex % playlist.length;
-    const item = playlist[currentSchedulePos];
-    const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
-    const pools = await loadCommercialPools();
-
-    const activeBreaks = (ch.breaks || [])
-      .filter(b => b.atSeconds < item.duration - 30)
-      .map(b => {
-        const pod = buildRecipePod(pools, b.ads);
-        const podLen = pod.reduce((s, a) => s + a.duration, 0);
-        return { atSeconds: b.atSeconds, pod, podLen };
-      })
-      .filter(b => b.podLen > 0);
-
-    let showOffset = wallElapsedInSlot;
-    const triggeredSet = new Set();
-
-    for (let bIdx = 0; bIdx < activeBreaks.length; bIdx++) {
-      const brk = activeBreaks[bIdx];
-      if (showOffset >= brk.atSeconds) {
-        triggeredSet.add(bIdx);
-        if (showOffset < brk.atSeconds + brk.podLen) {
-          const resumeShowAt = brk.atSeconds;
-          playCommercialPod(brk.pod.slice(0, 1), chLabel, () => {
-            startShowSegment(idx, slotIndex, resumeShowAt, activeBreaks, triggeredSet);
-          });
-          return;
-        }
-        showOffset -= brk.podLen;
-      }
-    }
-
-    if (showOffset >= item.duration) {
-      enterStandbyUntilNextBoundary(idx, currentSchedulePos);
-      return;
-    }
-
-    startShowSegment(idx, slotIndex, showOffset, activeBreaks, triggeredSet);
   }
 
   async function tuneChannel(idx) {
@@ -502,53 +398,23 @@
         return;
       }
 
-      const totalLoopSeconds = playlist.reduce((sum, item) => sum + item.slotDuration, 0);
-      const nowSeconds = Math.floor(Date.now() / 1000);
-      const halfHourEpoch = Math.floor(nowSeconds / 1800) * 1800;
-      const secondsIntoCurrentHalfHour = nowSeconds - halfHourEpoch;
-
-      let positionInLoop = halfHourEpoch % totalLoopSeconds;
-      let slotIndex = 0;
-
-      for (let i = 0; i < playlist.length; i++) {
-        if (positionInLoop < playlist[i].slotDuration) {
-          slotIndex = i;
-          break;
-        }
-        positionInLoop -= playlist[i].slotDuration;
-      }
-
-      const wallElapsedInSlot = positionInLoop + secondsIntoCurrentHalfHour;
-      playScheduledSlot(currentChannelIdx, slotIndex, wallElapsedInSlot);
+      const pos = getSchedulePosition(playlist);
+      playSlotAt(currentChannelIdx, pos.slotIndex, pos.elapsedInSlot, pos.slotEndUnix);
     } catch (e) {
       showOSD(`${chLabel} - ${e.message}`);
     }
   }
 
-  function getChannelLineupSnapshot(idx, count = 8) {
+  function getChannelLineupSnapshot(idx, count = 4) {
     const playlist = playlistCache[idx];
     if (!playlist || !playlist.length) return [];
 
-    const totalLoopSeconds = playlist.reduce((sum, item) => sum + item.slotDuration, 0);
-    const nowSeconds = Math.floor(Date.now() / 1000);
-    const halfHourEpoch = Math.floor(nowSeconds / 1800) * 1800;
-    const secondsIntoCurrentHalfHour = nowSeconds - halfHourEpoch;
-
-    let positionInLoop = halfHourEpoch % totalLoopSeconds;
-    let slotIndex = 0;
-
-    for (let i = 0; i < playlist.length; i++) {
-      if (positionInLoop < playlist[i].slotDuration) {
-        slotIndex = i;
-        break;
-      }
-      positionInLoop -= playlist[i].slotDuration;
-    }
-
+    const pos = getSchedulePosition(playlist);
     const upcoming = [];
-    let cursorStart = nowSeconds - (positionInLoop + secondsIntoCurrentHalfHour);
+    let cursorStart = pos.slotStartUnix;
+
     for (let step = 0; step < count; step++) {
-      const item = playlist[(slotIndex + step) % playlist.length];
+      const item = playlist[(pos.slotIndex + step) % playlist.length];
       const cursorEnd = cursorStart + item.slotDuration;
       upcoming.push({
         label: step === 0 ? "ON NOW" : "NEXT",
@@ -572,7 +438,7 @@
       row.className = "guide-row" + (idx === currentChannelIdx ? " active-ch" : "");
       row.tabIndex = 0;
 
-      const slots = getChannelLineupSnapshot(idx, 3);
+      const slots = getChannelLineupSnapshot(idx, 4);
       const slotsHtml = slots.length
         ? slots.map(s => `<div class="guide-slot"><span>[${s.label} ${s.timeRange}]</span> ${s.title}</div>`).join("")
         : `<div class="guide-slot">No playable videos loaded</div>`;
