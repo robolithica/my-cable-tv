@@ -177,11 +177,17 @@
     const shuffledBuckets = seededShuffle(seriesBuckets, daySeed);
     const maxEpisodes = Math.max(0, ...shuffledBuckets.map(b => b.length));
     const rotatedSchedule = [];
-    for (let round = 0; round < maxEpisodes; round++) {
+       for (let round = 0; round < maxEpisodes; round++) {
       for (const bucket of shuffledBuckets) {
-        if (bucket.length > 0) rotatedSchedule.push(bucket[round % bucket.length]);
+        if (bucket.length > 0) {
+          const ep = bucket[round % bucket.length];
+          const dur = Number(ep.duration) || 1800;
+          const slotDuration = Math.max(1800, Math.ceil(dur / 1800) * 1800);
+          rotatedSchedule.push({ ...ep, duration: dur, slotDuration });
+        }
       }
     }
+
     playlistCache[idx] = rotatedSchedule;
     return rotatedSchedule;
   }
