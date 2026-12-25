@@ -116,12 +116,18 @@
         const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(id));
         const data = await res.json();
         const itemTitle = (data.metadata && data.metadata.title) ? data.metadata.title : id;
-        const mp4Files = (data.files || []).filter(f => f.name && f.name.toLowerCase().endsWith(".mp4") && parseFloat(f.length) > 0);
-        if (mp4Files.length > 0) {
-          const episodes = mp4Files.map(mp4 => ({
-            title: mp4Files.length > 1 ? mp4.name.replace(/\.mp4$/i, "") : itemTitle,
-            url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(mp4.name),
-            duration: parseFloat(mp4.length)
+                const isPlayableExt = (name) => /\.(mp4|m4v|mov|webm)$/i.test(name);
+        const allValid = (data.files || []).filter(f => f.name && isPlayableExt(f.name) && parseFloat(f.length) > 0);
+
+        // Prefer universal H.264 containers (.mp4/.m4v/.mov) so iPad Pro doesn't choke on .webm if an MP4 exists
+        const universalFiles = allValid.filter(f => /\.(mp4|m4v|mov)$/i.test(f.name));
+        const chosenFiles = universalFiles.length > 0 ? universalFiles : allValid;
+
+        if (chosenFiles.length > 0) {
+          const episodes = chosenFiles.map(vid => ({
+            title: chosenFiles.length > 1 ? vid.name.replace(/\.(mp4|m4v|mov|webm)$/i, "") : itemTitle,
+            url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(vid.name),
+            duration: parseFloat(vid.length)
           }));
           seriesBuckets.push(seededShuffle(episodes, daySeed + seriesBuckets.length));
         }
