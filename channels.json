@@ -1,7 +1,7 @@
 [
   {
     "number": 1,
-    "name": "CARTOONS",
+    "name": "TOONAGE: The 80s Cartoon Channel",
     "items": [
       "Thundarr_the_Barbarian",
       "Blackstar-complete-series-1981",
@@ -9,14 +9,13 @@
       "019-some-entrancing-evening-match-play",
       "bionic-six-complete",
       "bravestarr-bci-dvd",
-      "bravestarr-the-movie-1988",
       "DinoRidersEpisode1TheAdventureBegins",
       "dragons-lair-complete-series-1984"
     ]
   },
   {
     "number": 2,
-    "name": "1980S",
+    "name": "80s Cinema",
     "items": [
       "european-vacation_202507",
       "1984.-the-bounty",
@@ -25,7 +24,7 @@
   },
   {
     "number": 3,
-    "name": "CLASSICS",
+    "name": "Classic Film Rewind",
     "items": [
       "the-caine-mutiny-1954_202511",
       "the-ten-commandments-part-1-vhs",
