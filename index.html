@@ -84,14 +84,24 @@
 
   <video id="tv-player" playsinline webkit-playsinline preload="auto"></video>
 
-  <div id="osd">
+    <div id="osd">
     <div id="channel-info" class="channel-bug">CH 01 - LOADING...</div>
     <div class="controls">
+      <button id="guide-btn">GUIDE</button>
       <button id="ch-down">CH -</button>
       <button id="ch-up">CH +</button>
       <button id="fs-btn">FULLSCREEN</button>
     </div>
   </div>
+
+  <div id="guide-overlay">
+    <div class="guide-header">
+      <span id="guide-clock">LIVE TV GUIDE</span>
+      <button id="close-guide-btn">CLOSE</button>
+    </div>
+    <div id="guide-list">Loading schedule...</div>
+  </div>
+
 
 <script>
   const IA_HOST = "https://archive" + ".org";
@@ -238,6 +248,87 @@
 
   video.addEventListener("ended", () => playScheduledSlot(currentChannelIdx, currentSchedulePos + 1, 0));
   video.addEventListener("error", () => setTimeout(() => playScheduledSlot(currentChannelIdx, currentSchedulePos + 1, 0), 1500));
+
+    const guideOverlay = document.getElementById("guide-overlay");
+  const guideList = document.getElementById("guide-list");
+  const guideClock = document.getElementById("guide-clock");
+
+  function formatTime(unixSec) {
+    return new Date(unixSec * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+
+  function getChannelLineupSnapshot(idx, count = 3) {
+    const playlist = playlistCache[idx];
+    if (!playlist || !playlist.length) return [];
+
+    const totalLoopSeconds = playlist.reduce((sum, item) => sum + item.duration, 0);
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    let positionInLoop = nowSeconds % totalLoopSeconds;
+
+    let slotIndex = 0;
+    let elapsedInCurrent = 0;
+    for (let i = 0; i < playlist.length; i++) {
+      if (positionInLoop < playlist[i].duration) {
+        slotIndex = i;
+        elapsedInCurrent = positionInLoop;
+        break;
+      }
+      positionInLoop -= playlist[i].duration;
+    }
+
+    const upcoming = [];
+    let cursorStart = nowSeconds - elapsedInCurrent;
+    for (let step = 0; step < count; step++) {
+      const item = playlist[(slotIndex + step) % playlist.length];
+      const cursorEnd = cursorStart + item.duration;
+      upcoming.push({
+        label: step === 0 ? "ON NOW" : "NEXT",
+        timeRange: `${formatTime(cursorStart)} – ${formatTime(cursorEnd)}`,
+        title: item.title
+      });
+      cursorStart = cursorEnd;
+    }
+    return upcoming;
+  }
+
+  async function renderGuide() {
+    guideClock.textContent = "TV GUIDE • " + formatTime(Math.floor(Date.now() / 1000));
+    guideList.innerHTML = "Loading all channels...";
+
+    // Ensure every channel's schedule is loaded so the guide is complete
+    await Promise.all(CHANNELS.map((_, i) => loadChannelData(i).catch(() => [])));
+    guideList.innerHTML = "";
+
+    CHANNELS.forEach((ch, idx) => {
+      const row = document.createElement("div");
+      row.className = "guide-row" + (idx === currentChannelIdx ? " active-ch" : "");
+      row.tabIndex = 0;
+
+      const slots = getChannelLineupSnapshot(idx, 3);
+      const slotsHtml = slots.length
+        ? slots.map(s => `<div class="guide-slot"><span>[${s.label} ${s.timeRange}]</span> ${s.title}</div>`).join("")
+        : `<div class="guide-slot">No playable videos loaded</div>`;
+
+      row.innerHTML = `<div class="guide-ch-title">CH ${String(ch.number).padStart(2, "0")} - ${ch.name}</div>${slotsHtml}`;
+
+      const selectChannel = () => {
+        guideOverlay.classList.remove("open");
+        tuneChannel(idx);
+      };
+      row.addEventListener("click", selectChannel);
+      row.addEventListener("keydown", (e) => { if (e.key === "Enter") selectChannel(); });
+      guideList.appendChild(row);
+    });
+  }
+
+  document.getElementById("guide-btn").addEventListener("click", () => {
+    guideOverlay.classList.toggle("open");
+    if (guideOverlay.classList.contains("open")) renderGuide();
+  });
+
+  document.getElementById("close-guide-btn").addEventListener("click", () => {
+    guideOverlay.classList.remove("open");
+  });
 
   document.getElementById("power-btn").addEventListener("click", async () => {
     powerScreen.style.display = "none";
