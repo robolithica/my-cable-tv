@@ -2,6 +2,11 @@
   {
     "number": 1,
     "name": "TOONAGE: The 80s Cartoon Channel",
+    "breaks": [
+      { "atSeconds": 330, "ads": ["30", "100"] },
+      { "atSeconds": 690, "ads": ["30", "100"] },
+      { "atSeconds": 1020, "ads": ["100", "100"] }
+    ],
     "items": [
       "Thundarr_the_Barbarian",
       "Blackstar-complete-series-1981",
