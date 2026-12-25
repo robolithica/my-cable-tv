@@ -1,0 +1,26 @@
+[
+  {
+    "number": 1,
+    "name": "CARTOONS",
+    "items": [
+      "Thundarr_the_Barbarian",
+      "cartoon-classics-vol-6-25-favorite-cartoons-3-hours"
+    ]
+  },
+  {
+    "number": 2,
+    "name": "1980S",
+    "items": [
+      "PUT_80S_ITEM_ID_1_HERE",
+      "PUT_80S_ITEM_ID_2_HERE"
+    ]
+  },
+  {
+    "number": 3,
+    "name": "CLASSICS",
+    "items": [
+      "PUT_CLASSIC_ITEM_ID_1_HERE",
+      "PUT_CLASSIC_ITEM_ID_2_HERE"
+    ]
+  }
+]
