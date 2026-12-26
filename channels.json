@@ -5,11 +5,11 @@
     "items": [
       { "id": "Thundarr_the_Barbarian", "series": "Thundarr the Barbarian" },
       { "id": "Blackstar-complete-series-1981", "series": "Blackstar" },
-      { "id": "7-the-overthrow-of-merklynn", "series": "Visionaries" },
-      { "id": "019-some-entrancing-evening-match-play", "series": "Jem and the Holograms" },
+      { "id": "7-the-overthrow-of-merklynn", "series": "Visionaries: Knights of the Magical Light" },
+      { "id": "019-some-entrancing-evening-match-play", "series": "Alvin & the Chipmunks" },
       { "id": "bionic-six-complete", "series": "Bionic Six" },
       { "id": "bravestarr-bci-dvd", "series": "BraveStarr" },
-      { "id": "DinoRidersEpisode1TheAdventureBegins", "series": "Dino-Riders" },
+      { "id": "DinoRidersEpisode1TheAdventureBegins", "series": "DinoRiders" },
       { "id": "dragons-lair-complete-series-1984", "series": "Dragon's Lair" }
     ]
   },
