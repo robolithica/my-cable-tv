@@ -235,7 +235,7 @@
     return match ? match[1] : str;
   }
 
-  async function loadChannelData(idx) {
+    async function loadChannelData(idx) {
     if (playlistCache[idx]) return playlistCache[idx];
     const ch = CHANNELS[idx];
     const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
@@ -251,45 +251,75 @@
       try {
         const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(id));
         const data = await res.json();
-        const itemTitle = (data.metadata && data.metadata.title) ? data.metadata.title : id;
+        const itemTitle = (data.metadata && data.metadata.title) ? String(data.metadata.title).trim() : id;
         const isPlayableExt = (name) => /\.(mp4|m4v|mov|webm)$/i.test(name);
         const allValid = (data.files || []).filter(f => f.name && isPlayableExt(f.name) && parseFloat(f.length) > 0);
         const mp4Files = allValid.filter(f => /\.mp4$/i.test(f.name));
         const chosenFiles = mp4Files.length > 0 ? mp4Files : allValid;
 
         if (chosenFiles.length > 0) {
+          // Sort naturally (Part 1, Part 2, 01, 02...) so multi-part files stay in order
+          chosenFiles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+
           const episodes = chosenFiles.map(vid => {
-            const cleanName = vid.name.split("/").pop().replace(/\.(mp4|m4v|mov|webm)$/i, "").replace(/_/g, " ");
+            const cleanName = vid.name.split("/").pop().replace(/\.(mp4|m4v|mov|webm)$/i, "").replace(/_/g, " ").trim();
+            const fullTitle = (chosenFiles.length > 1 && cleanName.toLowerCase() !== itemTitle.toLowerCase())
+              ? `${itemTitle}: ${cleanName}`
+              : itemTitle;
+
             return {
-              title: chosenFiles.length > 1 ? cleanName : itemTitle,
+              title: fullTitle,
               url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(vid.name),
               duration: parseFloat(vid.length)
             };
           });
-          seriesBuckets.push(seededShuffle(episodes, daySeed + seriesBuckets.length));
+
+          // Detect if this Archive.org item is a multi-part film/episode (Part 1, Part 2, CD1, etc.)
+          const isMultiPart = chosenFiles.length > 1 && chosenFiles.every(f =>
+            /(part|pt|disc|disk|cd|side|vol|reel)[\s._-]*\d+/i.test(f.name)
+          );
+
+          // Keep multi-part items in strict order; shuffle standalone episode collections
+          const orderedEpisodes = isMultiPart
+            ? episodes
+            : seededShuffle(episodes, daySeed + seriesBuckets.length);
+
+          seriesBuckets.push({ episodes: orderedEpisodes, isMultiPart });
         }
       } catch (err) {}
     }
 
     const shuffledBuckets = seededShuffle(seriesBuckets, daySeed);
-    const maxEpisodes = Math.max(0, ...shuffledBuckets.map(b => b.length));
+    const totalUniqueItems = shuffledBuckets.reduce((sum, b) => sum + b.episodes.length, 0);
     const rotatedSchedule = [];
 
-    for (let round = 0; round < maxEpisodes; round++) {
+    // Pull one episode per series per round without modulo-wrapping shorter series
+    let round = 0;
+    while (rotatedSchedule.length < totalUniqueItems) {
       for (const bucket of shuffledBuckets) {
-        if (bucket.length > 0) {
-          const ep = bucket[round % bucket.length];
+        if (round < bucket.episodes.length) {
+          const ep = bucket.episodes[round];
           const dur = Number(ep.duration) || 1320;
-          // Snap slot length up to the next 5-minute (300s) multiple
           const slotDuration = Math.max(SNAP_SECONDS, Math.ceil(dur / SNAP_SECONDS) * SNAP_SECONDS);
           rotatedSchedule.push({ ...ep, duration: dur, slotDuration });
         }
       }
+      round++;
+    }
+
+    // If a channel's total runtime is under 24 hours, pad with a fresh daily shuffle so nothing repeats within 24h
+    const totalSeconds = () => rotatedSchedule.reduce((s, item) => s + item.slotDuration, 0);
+    let extraCycle = 1;
+    while (rotatedSchedule.length > 0 && totalSeconds() < 86400) {
+      const nextPass = seededShuffle(rotatedSchedule.slice(0, totalUniqueItems), daySeed + extraCycle * 97);
+      rotatedSchedule.push(...nextPass);
+      extraCycle++;
     }
 
     playlistCache[idx] = rotatedSchedule;
     return rotatedSchedule;
   }
+
 
   function getSchedulePosition(playlist) {
     const totalLoopSeconds = playlist.reduce((sum, item) => sum + item.slotDuration, 0);
