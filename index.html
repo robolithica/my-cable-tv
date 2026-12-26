@@ -258,29 +258,38 @@
     return `${cleanSeries} — ${ep}`;
   }
 
-      async function loadChannelData(idx) {
+  async function loadChannelData(idx) {
     if (playlistCache[idx]) return playlistCache[idx];
     const ch = CHANNELS[idx];
     const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
-    const identifiers = (ch.items || []).map(extractItemId).filter(Boolean);
 
-    if (!identifiers.length) throw new Error("NO ITEMS LISTED IN CHANNELS.JSON");
+    const rawEntries = (ch.items || []).map(entry => {
+      if (typeof entry === "string") {
+        return { id: extractItemId(entry), customSeries: "" };
+      }
+      return { id: extractItemId(entry.id), customSeries: entry.series || "" };
+    }).filter(e => e.id);
+
+    if (!rawEntries.length) throw new Error("NO ITEMS LISTED IN CHANNELS.JSON");
 
     showOSD(`${chLabel} (BUILDING SCHEDULE...)`);
     const daySeed = Math.floor(getMidnightAnchorSec() / 86400) + ch.number;
     const seriesBuckets = [];
+    let lastError = "";
 
-    for (const id of identifiers) {
+    for (const entry of rawEntries) {
       try {
-        const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(id));
+        const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(entry.id));
         const data = await res.json();
-        const itemTitle = (data.metadata && data.metadata.title) ? String(data.metadata.title).trim() : id;
+        const archiveTitle = (data.metadata && data.metadata.title) ? String(data.metadata.title).trim() : entry.id;
+        const seriesTitle = entry.customSeries || archiveTitle;
+
         const isPlayableExt = (name) => /\.(mp4|m4v|mov|webm)$/i.test(name);
         const allValid = (data.files || []).filter(f => f.name && isPlayableExt(f.name) && parseFloat(f.length) > 0);
         const mp4Files = allValid.filter(f => /\.mp4$/i.test(f.name));
         let chosenFiles = mp4Files.length > 0 ? mp4Files : allValid;
 
-        // If a page has a main feature (>45 min) plus short trailers/clips (<15 min), ignore the short clips
+        // Ignore short trailers/clips (<15 min) only if a main feature (>45 min) exists on the same page
         const hasFeature = chosenFiles.some(f => parseFloat(f.length) >= 2700);
         if (hasFeature) {
           chosenFiles = chosenFiles.filter(f => parseFloat(f.length) >= 900);
@@ -288,25 +297,18 @@
 
         if (chosenFiles.length > 0) {
           chosenFiles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+          const isSingleFile = chosenFiles.length === 1;
 
-          const episodes = chosenFiles.map(vid => {
-            const cleanName = vid.name.split("/").pop().replace(/\.(mp4|m4v|mov|webm)$/i, "").replace(/_/g, " ").trim();
-            const fullTitle = (chosenFiles.length > 1 && cleanName.toLowerCase() !== itemTitle.toLowerCase())
-              ? `${itemTitle}: ${cleanName}`
-              : itemTitle;
-
-            return {
-              title: fullTitle,
-              url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(vid.name),
-              duration: parseFloat(vid.length)
-            };
-          });
+          const episodes = chosenFiles.map(vid => ({
+            title: formatProgramTitle(seriesTitle, vid.name, isSingleFile),
+            url: IA_HOST + "/download/" + encodeURIComponent(entry.id) + "/" + encodeURIComponent(vid.name),
+            duration: parseFloat(vid.length)
+          }));
 
           const isMultiPart = chosenFiles.length > 1 && chosenFiles.every(f =>
             /(part|pt|disc|disk|cd|side|vol|reel)[\s._-]*\d+/i.test(f.name)
           );
 
-          // If multi-part (e.g. Part 1 + Part 2), bundle them into a single unit so they play back-to-back
           if (isMultiPart) {
             seriesBuckets.push({ units: [episodes] });
           } else {
@@ -314,16 +316,19 @@
             seriesBuckets.push({ units: shuffledEps.map(ep => [ep]) });
           }
         }
-      } catch (err) {}
+      } catch (err) {
+        lastError = err.message || String(err);
+      }
     }
 
     const shuffledBuckets = seededShuffle(seriesBuckets, daySeed);
     const totalUnits = shuffledBuckets.reduce((sum, b) => sum + b.units.length, 0);
     const rotatedSchedule = [];
 
-    // Pull one episode/unit per series per round without repeating any item
+    // Track unitsAdded so multi-part movies never cut off later items
+    let unitsAdded = 0;
     let round = 0;
-    while (rotatedSchedule.length < totalUnits) {
+    while (unitsAdded < totalUnits) {
       for (const bucket of shuffledBuckets) {
         if (round < bucket.units.length) {
           for (const ep of bucket.units[round]) {
@@ -331,12 +336,13 @@
             const slotDuration = Math.max(SNAP_SECONDS, Math.ceil(dur / SNAP_SECONDS) * SNAP_SECONDS);
             rotatedSchedule.push({ ...ep, duration: dur, slotDuration });
           }
+          unitsAdded++;
         }
       }
       round++;
     }
 
-    // Only duplicate if the entire channel's unique library is shorter than 24 hours (86400s)
+    // Only pad if the channel's entire unique library is shorter than 24 hours (86400s)
     const uniqueCount = rotatedSchedule.length;
     const totalSeconds = () => rotatedSchedule.reduce((s, item) => s + item.slotDuration, 0);
     let extraCycle = 1;
@@ -346,9 +352,14 @@
       extraCycle++;
     }
 
+    if (!rotatedSchedule.length && lastError) {
+      throw new Error(lastError);
+    }
+
     playlistCache[idx] = rotatedSchedule;
     return rotatedSchedule;
   }
+
 
   function getSchedulePosition(playlist) {
     const totalLoopSeconds = playlist.reduce((sum, item) => sum + item.slotDuration, 0);
