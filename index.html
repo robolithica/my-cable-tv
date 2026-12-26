@@ -438,7 +438,7 @@
       row.className = "guide-row" + (idx === currentChannelIdx ? " active-ch" : "");
       row.tabIndex = 0;
 
-      const slots = getChannelLineupSnapshot(idx, 4);
+      const slots = getChannelLineupSnapshot(idx, 8);
       const slotsHtml = slots.length
         ? slots.map(s => `<div class="guide-slot"><span>[${s.label} ${s.timeRange}]</span> ${s.title}</div>`).join("")
         : `<div class="guide-slot">No playable videos loaded</div>`;
