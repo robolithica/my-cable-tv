@@ -284,7 +284,7 @@
         const archiveTitle = (data.metadata && data.metadata.title) ? String(data.metadata.title).trim() : entry.id;
         const seriesTitle = entry.customSeries || archiveTitle;
 
-        const isPlayableExt = (name) => /\.(mp4|m4v|mov|webm)$/i.test(name);
+        const isPlayableExt = (name) => /\.(mp4|mpeg4|m4v|mov|webm)$/i.test(name);
         const allValid = (data.files || []).filter(f => f.name && isPlayableExt(f.name) && parseFloat(f.length) > 0);
         const mp4Files = allValid.filter(f => /\.mp4$/i.test(f.name));
         let chosenFiles = mp4Files.length > 0 ? mp4Files : allValid;
