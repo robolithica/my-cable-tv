@@ -235,6 +235,29 @@
     return match ? match[1] : str;
   }
 
+    function formatProgramTitle(seriesName, rawFileName, isSingleFile) {
+    const cleanSeries = String(seriesName || "").trim();
+    if (isSingleFile) return cleanSeries;
+
+    let ep = String(rawFileName || "")
+      .split("/").pop()
+      .replace(/\.(mp4|m4v|mov|webm)$/i, "")
+      .replace(/[_]+/g, " ")
+      .replace(/\b(480p|720p|1080p|dvdrip|vhsrip|vhs|webrip|x264|h264|aac|mp3)\b/gi, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+
+    // Remove duplicate series name if the episode filename starts with it
+    if (cleanSeries && ep.toLowerCase().startsWith(cleanSeries.toLowerCase())) {
+      ep = ep.slice(cleanSeries.length).replace(/^[\s\-:–—]+/, "").trim();
+    }
+
+    if (!ep || ep.toLowerCase() === cleanSeries.toLowerCase()) {
+      return cleanSeries;
+    }
+    return `${cleanSeries} — ${ep}`;
+  }
+
       async function loadChannelData(idx) {
     if (playlistCache[idx]) return playlistCache[idx];
     const ch = CHANNELS[idx];
