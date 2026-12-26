@@ -350,8 +350,6 @@
     return rotatedSchedule;
   }
 
-
-
   function getSchedulePosition(playlist) {
     const totalLoopSeconds = playlist.reduce((sum, item) => sum + item.slotDuration, 0);
     const nowSec = Math.floor(Date.now() / 1000);
