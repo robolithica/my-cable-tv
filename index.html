@@ -51,7 +51,11 @@
       transition: opacity 0.4s ease;
       max-width: 85%;
     }
-    .controls { pointer-events: auto; display: flex; gap: 12px; align-self: flex-end; }
+       .controls {
+      pointer-events: auto; display: flex; gap: 12px; align-self: flex-end;
+      transition: opacity 0.4s ease;
+    }
+    .controls.hidden { opacity: 0; pointer-events: none; }
     button {
       background: rgba(20, 20, 20, 0.85);
       color: #fff; border: 2px solid #fff;
