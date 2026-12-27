@@ -5,7 +5,14 @@
     "type": "series",
     "scheduleFile": "schedule-ch1.json",
     "items": [
-      ...
+      { "id": "Thundarr_the_Barbarian", "series": "Thundarr the Barbarian" },
+      { "id": "Blackstar-complete-series-1981", "series": "Blackstar" },
+      { "id": "7-the-overthrow-of-merklynn", "series": "Visionaries: Knights of the Magical Light" },
+      { "id": "019-some-entrancing-evening-match-play", "series": "Alvin & the Chipmunks" },
+      { "id": "bionic-six-complete", "series": "Bionic Six" },
+      { "id": "bravestarr-bci-dvd", "series": "BraveStarr" },
+      { "id": "DinoRidersEpisode1TheAdventureBegins", "series": "DinoRiders" },
+      { "id": "dragons-lair-complete-series-1984", "series": "Dragon's Lair" }
     ]
   },
   {
@@ -14,7 +21,10 @@
     "type": "movie",
     "scheduleFile": "schedule-ch2.json",
     "items": [
-      ...
+      { "id": "european-vacation_202507", "series": "National Lampoon's European Vacation (1985)" },
+      { "id": "1984.-the-bounty", "series": "The Bounty (1984)" },
+      { "id": "9-to-5", "series": "9 to 5 (1980)" },
+      { "id": "gleaming-the-cube-1989_202603", "series": "Gleaming the Cube (1989)" }
     ]
   },
   {
@@ -23,7 +33,20 @@
     "type": "movie",
     "scheduleFile": "schedule-ch3.json",
     "items": [
-      ...
+      { "id": "the-caine-mutiny-1954_202511", "series": "The Caine Mutiny (1954)" },
+      { "id": "kiki-s-delivery-service-1989-superit-cassette-vhs-disney-cartoon-movie-english.-_202605", "series": "Kiki's Delivery Service (1989)" },
+      { "id": "the-ten-commandments-part-1-vhs", "series": "The Ten Commandments - Part 1 (1956)" },
+      { "id": "the-ten-commandments-part-2-vhs", "series": "The Ten Commandments - Part 2 (1956)" },
+      { "id": "sahara-colorized", "series": "Sahara (1943)" },
+      { "id": "the.-egyptian.-1954", "series": "The Egyptian (1954)" },
+      { "id": "HerculesUnchained", "series": "Hercules Unchained (1959)" },
+      { "id": "gunga-din-1985-uk-vhs", "series": "Gunga Din (1939)" },
+      { "id": "mr.-deeds-goes-to-town-1936", "series": "Mr. Deeds Goes to Town (1936)" },
+      { "id": "itv1-2003-07-08-dr-no-1962", "series": "Dr. No (1962)" },
+      { "id": "the-cocoanuts_1929", "series": "The Cocoanuts (1929)" },
+      { "id": "the.-longest.-day.-1962", "series": "The Longest Day (1962)" },
+      { "id": "the-bridge-on-the-river-kwai-1957_202511", "series": "The Bridge on the River Kwai (1957)" },
+      { "id": "mr.-smith-goes-to-washington", "series": "Mr. Smith Goes to Washington (1939)" }
     ]
   }
 ]
