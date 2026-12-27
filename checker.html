@@ -5,280 +5,168 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Archive Cable Link Checker</title>
   <style>
-    body {
-      background: #0a0f0a; color: #eee;
-      font-family: 'Courier New', Courier, monospace;
-      padding: 24px; max-width: 960px; margin: 0 auto;
-    }
+    body { background: #0a0f0a; color: #eee; font-family: 'Courier New', monospace; padding: 24px; max-width: 960px; margin: 0 auto; }
     h1 { color: #0f0; margin-bottom: 8px; }
-    p { color: #aaa; margin-bottom: 14px; font-size: 0.95rem; }
-    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-    button {
-      background: #0f0; color: #000; border: none;
-      padding: 12px 20px; font-size: 1rem; font-weight: bold;
-      font-family: inherit; cursor: pointer; border-radius: 6px;
-    }
-    button:hover { background: #8f8; }
+    p { color: #aaa; margin-bottom: 14px; }
+    .toolbar { display: flex; gap: 12px; margin-bottom: 16px; }
+    button { background: #0f0; color: #000; border: none; padding: 12px 20px; font-size: 1rem; font-weight: bold; font-family: inherit; cursor: pointer; border-radius: 6px; }
     button.secondary { background: #1a261a; color: #0f0; border: 2px solid #0f0; }
-    button.secondary:hover { background: #0f0; color: #000; }
-    #summary {
-      padding: 12px 16px; border-radius: 6px; background: #141414;
-      border: 1px solid #333; margin-bottom: 18px; font-weight: bold;
-    }
-    .ch-header {
-      color: #0f0; font-size: 1.2rem; font-weight: bold;
-      margin: 22px 0 10px; border-bottom: 1px solid #0f0; padding-bottom: 4px;
-    }
-    .row {
-      padding: 10px 14px; border-radius: 6px; border: 1px solid #333;
-      background: #141414; display: flex; justify-content: space-between;
-      align-items: center; gap: 12px; margin-bottom: 8px;
-    }
+    #summary { padding: 12px 16px; border-radius: 6px; background: #141414; border: 1px solid #333; margin-bottom: 16px; font-weight: bold; }
+    .ch-header { color: #0f0; font-size: 1.2rem; font-weight: bold; margin: 20px 0 8px; border-bottom: 1px solid #0f0; padding-bottom: 4px; }
+    .row { padding: 10px 14px; border-radius: 6px; border: 1px solid #333; background: #141414; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
     .ok { border-color: #0f0; }
     .warn { border-color: #fa0; background: #1f1a0d; }
     .broken { border-color: #f44; background: #1f1010; }
-    .badge-ok { color: #0f0; font-weight: bold; white-space: nowrap; }
-    .badge-warn { color: #fa0; font-weight: bold; white-space: nowrap; }
-    .badge-broken { color: #f44; font-weight: bold; white-space: nowrap; }
+    .badge-ok { color: #0f0; font-weight: bold; }
+    .badge-warn { color: #fa0; font-weight: bold; }
+    .badge-broken { color: #f44; font-weight: bold; }
     .detail { color: #bbb; font-size: 0.85rem; margin-top: 4px; }
   </style>
 </head>
 <body>
-
   <h1>ARCHIVE CABLE LINK CHECKER</h1>
-  <p>Scans <strong>channels.json</strong> and linked <strong>scheduleFile</strong> JSONs for broken links and missing runtime metadata.</p>
-
+  <p>Scans <strong>channels.json</strong> and linked <strong>scheduleFile</strong> JSONs.</p>
   <div class="toolbar">
-    <button id="scan-btn">SCAN ALL CHANNELS</button>
-    <button id="issues-only-btn" class="secondary">SHOW ISSUES ONLY</button>
+    <button id="scan-btn" type="button">SCAN ALL CHANNELS</button>
+    <button id="issues-only-btn" class="secondary" type="button">SHOW ISSUES ONLY</button>
   </div>
-
   <div id="summary">Click "SCAN ALL CHANNELS" to test every item in channels.json.</div>
   <div id="results"></div>
 
 <script>
   const IA_HOST = "https://archive.org";
-  const metadataCache = {};
-  let showIssuesOnly = false;
+  const cache = {};
+  let issuesOnly = false;
 
-  function extractId(raw) {
-    const str = String(raw || "").trim();
-    const match = str.match(/\/details\/([^\/?#]+)/);
-    return match ? match[1] : str;
+  if (location.protocol === "file:") {
+    document.getElementById("summary").textContent = "WARNING: Open via http:// (your server/host), not file://, so fetch() can read channels.json.";
   }
 
-  function formatDuration(sec) {
-    const s = Math.round(sec);
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const rem = s % 60;
-    return h > 0
-      ? `${h}h ${String(m).padStart(2, "0")}m`
-      : `${m}m ${String(rem).padStart(2, "0")}s`;
+  const extractId = (raw) => (String(raw || "").trim().match(/\/details\/([^\/?#]+)/) || [, String(raw || "").trim()])[1];
+  const fmtDur = (s) => `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, "0")}s`;
+
+  function addRow(parent, type, title, detail, badgeText) {
+    const row = document.createElement("div");
+    row.className = "row " + type;
+    if (type === "ok" && issuesOnly) row.style.display = "none";
+    const left = document.createElement("div");
+    const b = document.createElement("strong");
+    b.textContent = title;
+    const d = document.createElement("div");
+    d.className = "detail";
+    d.textContent = detail;
+    left.append(b, d);
+    const badge = document.createElement("div");
+    badge.className = "badge-" + type;
+    badge.textContent = badgeText;
+    row.append(left, badge);
+    parent.appendChild(row);
   }
 
-  function collectScheduleItems(schedObj) {
-    const found = [];
-    const seen = new Set();
-
-    const addSlot = (slot, sourceName) => {
-      if (!slot || typeof slot !== "object" || !slot.id) return;
-      const id = extractId(slot.id);
-      if (!id) return;
-      const key = `${sourceName}|${id}|${slot.ep || ""}`;
-      if (seen.has(key)) return;
-      seen.add(key);
-      found.push({
-        id,
-        series: slot.series || "",
-        ep: slot.ep,
-        source: sourceName
-      });
+  function collectSchedule(sched) {
+    const out = [], seen = new Set();
+    const push = (s, src) => {
+      const id = s && typeof s === "object" ? extractId(s.id) : "";
+      if (!id || seen.has(src + id + s.ep)) return;
+      seen.add(src + id + s.ep);
+      out.push({ id, series: s.series || "", ep: s.ep, source: src });
     };
-
-    if (schedObj.templates && typeof schedObj.templates === "object") {
-      for (const [tplName, slots] of Object.entries(schedObj.templates)) {
-        if (Array.isArray(slots)) {
-          slots.forEach(s => addSlot(s, `template: ${tplName}`));
-        }
-      }
-    }
-    if (schedObj.days && typeof schedObj.days === "object") {
-      for (const [dayKey, dayVal] of Object.entries(schedObj.days)) {
-        if (Array.isArray(dayVal)) {
-          dayVal.forEach(s => addSlot(s, `day ${dayKey}`));
-        }
-      }
-    }
-    return found;
+    Object.entries(sched.templates || {}).forEach(([k, v]) => Array.isArray(v) && v.forEach(s => push(s, `template: ${k}`)));
+    Object.entries(sched.days || {}).forEach(([k, v]) => Array.isArray(v) && v.forEach(s => push(s, `day ${k}`)));
+    return out;
   }
 
-  async function checkArchiveId(entry, chType) {
+  async function testItem(entry, chType) {
     try {
-      if (!metadataCache[entry.id]) {
-        const res = await fetch(`${IA_HOST}/metadata/${encodeURIComponent(entry.id)}`);
-        if (!res.ok) {
-          metadataCache[entry.id] = { error: `HTTP ${res.status}` };
-        } else {
-          metadataCache[entry.id] = await res.json();
-        }
+      if (!cache[entry.id]) {
+        const r = await fetch(`${IA_HOST}/metadata/${encodeURIComponent(entry.id)}`);
+        cache[entry.id] = r.ok ? await r.json() : { error: `HTTP ${r.status}` };
       }
-
-      const data = metadataCache[entry.id];
+      const data = cache[entry.id];
       if (data.error) return { status: "broken", reason: data.error };
-      if (!data || !data.files || !data.files.length) {
-        return { status: "broken", reason: "Item not found or darkened/removed on Archive.org" };
-      }
+      if (!data.files?.length) return { status: "broken", reason: "Item missing or darkened on Archive.org" };
 
-      const isPlayableExt = (name) => /\.(mp4|mpeg4|m4v|mov|webm|ogv)$/i.test(name);
-      const allValid = data.files.filter(f =>
-        f.name && isPlayableExt(f.name) && (parseFloat(f.length) > 0 || parseInt(f.size, 10) > 5000000)
-      );
-      const mp4Files = allValid.filter(f => /\.(mp4|mpeg4|m4v)$/i.test(f.name));
-      let chosenFiles = mp4Files.length > 0 ? mp4Files : allValid;
-
-      if (!chosenFiles.length) {
-        return { status: "broken", reason: "No playable video files (.mp4/.webm > 5MB) found" };
-      }
+      const valid = data.files.filter(f => f.name && /\.(mp4|mpeg4|m4v|mov|webm|ogv)$/i.test(f.name) && (parseFloat(f.length) > 0 || parseInt(f.size, 10) > 5000000));
+      const mp4s = valid.filter(f => /\.(mp4|mpeg4|m4v)$/i.test(f.name));
+      let files = mp4s.length ? mp4s : valid;
+      if (!files.length) return { status: "broken", reason: "No playable video (.mp4/.webm > 5MB) found" };
 
       if (chType === "movie") {
-        chosenFiles.sort((a, b) => {
-          const lenDiff = (parseFloat(b.length) || 0) - (parseFloat(a.length) || 0);
-          if (lenDiff !== 0) return lenDiff;
-          return (parseInt(b.size, 10) || 0) - (parseInt(a.size, 10) || 0);
-        });
-        chosenFiles = [chosenFiles[0]];
+        files.sort((a, b) => (parseFloat(b.length) || 0) - (parseFloat(a.length) || 0) || (parseInt(b.size, 10) || 0) - (parseInt(a.size, 10) || 0));
+        files = [files[0]];
       } else {
-        chosenFiles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+        files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
       }
 
+      const inspect = (Number.isInteger(entry.ep) && entry.ep >= 1) ? [files[(entry.ep - 1) % files.length]] : files;
+      const missing = inspect.filter(f => !(parseFloat(f.length) > 0)).length;
       const title = data.metadata?.title || entry.id;
 
-      // Check specific episode or all chosen files for missing/zero length metadata
-      const filesToInspect = (Number.isInteger(entry.ep) && entry.ep >= 1)
-        ? [chosenFiles[(entry.ep - 1) % chosenFiles.length]]
-        : chosenFiles;
-
-      const missingLengthCount = filesToInspect.filter(f => !(parseFloat(f.length) > 0)).length;
-
-      if (missingLengthCount > 0) {
-        const epDetail = entry.ep
-          ? `Ep #${entry.ep} ("${filesToInspect[0].name}") has no runtime metadata—player will default to 90m/slot duration`
-          : `${missingLengthCount} of ${chosenFiles.length} file(s) missing runtime metadata—auto-schedule will pad to 90m`;
-        return {
-          status: "warn",
-          reason: `"${title}" (${entry.source}) | ${epDetail}`
-        };
+      if (missing > 0) {
+        return { status: "warn", reason: `"${title}" (${entry.source}) | Missing runtime metadata on ${missing} file(s)` };
       }
-
-      const sampleDur = formatDuration(parseFloat(filesToInspect[0].length));
-      const epInfo = entry.ep
-        ? ` | Ep #${entry.ep} of ${chosenFiles.length} (${sampleDur})`
-        : ` | ${chosenFiles.length} file(s) (e.g. ${sampleDur})`;
-
-      return {
-        status: "ok",
-        reason: `"${title}" (${entry.source}${epInfo})`
-      };
-    } catch (err) {
-      return { status: "broken", reason: `Network error: ${err.message}` };
+      const info = entry.ep ? `Ep #${entry.ep}/${files.length} (${fmtDur(parseFloat(inspect[0].length))})` : `${files.length} file(s)`;
+      return { status: "ok", reason: `"${title}" (${entry.source} | ${info})` };
+    } catch (e) {
+      return { status: "broken", reason: `Network error: ${e.message}` };
     }
   }
 
-  function applyFilter() {
-    document.querySelectorAll(".row.ok").forEach(el => {
-      el.style.display = showIssuesOnly ? "none" : "flex";
-    });
-  }
+  document.getElementById("issues-only-btn").onclick = (e) => {
+    issuesOnly = !issuesOnly;
+    e.target.textContent = issuesOnly ? "SHOW ALL" : "SHOW ISSUES ONLY";
+    document.querySelectorAll(".row.ok").forEach(el => el.style.display = issuesOnly ? "none" : "flex");
+  };
 
-  document.getElementById("issues-only-btn").addEventListener("click", (e) => {
-    showIssuesOnly = !showIssuesOnly;
-    e.target.textContent = showIssuesOnly ? "SHOW ALL" : "SHOW ISSUES ONLY";
-    applyFilter();
-  });
+  document.getElementById("scan-btn").onclick = async () => {
+    const resDiv = document.getElementById("results");
+    const sumDiv = document.getElementById("summary");
+    resDiv.innerHTML = "";
+    sumDiv.textContent = "Loading channels.json...";
 
-  document.getElementById("scan-btn").addEventListener("click", async () => {
-    const resultsDiv = document.getElementById("results");
-    const summaryDiv = document.getElementById("summary");
-    resultsDiv.innerHTML = "";
-    summaryDiv.textContent = "Loading channels.json...";
-
-    let channels = [];
+    let channels;
     try {
-      const res = await fetch("channels.json?t=" + Date.now());
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      channels = await res.json();
-    } catch (err) {
-      summaryDiv.textContent = `ERROR loading channels.json: ${err.message}`;
+      const r = await fetch("channels.json?t=" + Date.now());
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      channels = await r.json();
+    } catch (e) {
+      sumDiv.textContent = `ERROR loading channels.json: ${e.message}`;
       return;
     }
 
-    let okCount = 0;
-    let warnCount = 0;
-    let brokenCount = 0;
-
+    let ok = 0, warn = 0, broken = 0;
     for (const ch of channels) {
-      const header = document.createElement("div");
-      header.className = "ch-header";
-      header.textContent = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
-      resultsDiv.appendChild(header);
+      const h = document.createElement("div");
+      h.className = "ch-header";
+      h.textContent = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
+      resDiv.appendChild(h);
 
-      const entriesToCheck = [];
-
+      const list = [];
       if (ch.scheduleFile) {
         try {
-          const sRes = await fetch(ch.scheduleFile + "?t=" + Date.now());
-          if (!sRes.ok) throw new Error(`HTTP ${sRes.status}`);
-          const sJson = await sRes.json();
-          entriesToCheck.push(...collectScheduleItems(sJson));
-        } catch (err) {
-          brokenCount++;
-          const errRow = document.createElement("div");
-          errRow.className = "row broken";
-          errRow.innerHTML = `<div><strong>${ch.scheduleFile}</strong><div class="detail">Failed to load scheduleFile: ${err.message}</div></div><div class="badge-broken">BROKEN</div>`;
-          resultsDiv.appendChild(errRow);
+          const sr = await fetch(ch.scheduleFile + "?t=" + Date.now());
+          if (!sr.ok) throw new Error(`HTTP ${sr.status}`);
+          list.push(...collectSchedule(await sr.json()));
+        } catch (e) {
+          broken++;
+          addRow(resDiv, "broken", ch.scheduleFile, `Failed to load scheduleFile: ${e.message}`, "BROKEN");
         }
       }
-
-      (ch.items || []).forEach(entry => {
-        const rawId = typeof entry === "string" ? entry : entry.id;
-        const id = extractId(rawId);
-        if (id) {
-          entriesToCheck.push({
-            id,
-            series: typeof entry === "object" ? (entry.series || "") : "",
-            source: "channels.json items"
-          });
-        }
+      (ch.items || []).forEach(x => {
+        const id = extractId(typeof x === "string" ? x : x.id);
+        if (id) list.push({ id, series: x.series || "", source: "channels.json items" });
       });
 
-      if (!entriesToCheck.length) {
-        const emptyRow = document.createElement("div");
-        emptyRow.className = "row";
-        emptyRow.innerHTML = `<div>No items or schedule slots listed for this channel.</div>`;
-        resultsDiv.appendChild(emptyRow);
-        continue;
+      for (const item of list) {
+        sumDiv.textContent = `Checking CH ${ch.number}: ${item.id}... (${ok} OK, ${warn} WARN, ${broken} BROKEN)`;
+        const res = await testItem(item, ch.type);
+        if (res.status === "ok") ok++; else if (res.status === "warn") warn++; else broken++;
+        const badges = { ok: "OK", warn: "WARNING", broken: "BROKEN" };
+        addRow(resDiv, res.status, item.series ? `${item.series} — ${item.id}` : item.id, res.reason, badges[res.status]);
       }
-
-      for (const item of entriesToCheck) {
-        summaryDiv.textContent = `Checking CH ${ch.number}: ${item.id}... (${okCount} OK, ${warnCount} WARNING, ${brokenCount} BROKEN)`;
-        const res = await checkArchiveId(item, ch.type);
-
-        if (res.status === "ok") okCount++;
-        else if (res.status === "warn") warnCount++;
-        else brokenCount++;
-		const badgeMap = {
-		ok: { cls: "badge-ok", text: "OK" },
-		warn: { cls: "badge-warn", text: "WARNING" },
-		broken: { cls: "badge-broken", text: "BROKEN" }
-		};
-		const badge = badgeMap[res.status];
-		const row = document.createElement("div");
-		row.className = row ${res.status};
-		if (res.status === "ok" && showIssuesOnly) row.style.display = "none";
-		row.innerHTML = <div> <strong>${item.series ?${item.series} — : ""}${item.id}</strong> <div class="detail">${res.reason}</div> </			div> <div class="${badge.cls}">${badge.text}</div>;
-		resultsDiv.appendChild(row);
-		}
-		}
-		summaryDiv.textContent = SCAN COMPLETE: ${okCount} OK | ${warnCount} WARNING | ${brokenCount} BROKEN;
-		});
+    }
+    sumDiv.textContent = `SCAN COMPLETE: ${ok} OK | ${warn} WARNING | ${broken} BROKEN`;
+  };
+</script>
+</body>
+</html>
