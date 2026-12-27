@@ -154,6 +154,7 @@
 
   const video = document.getElementById("tv-player");
   const infoBox = document.getElementById("channel-info");
+  const controlsBox = document.querySelector(".controls");
   const powerScreen = document.getElementById("power-screen");
   const standbyScreen = document.getElementById("standby-screen");
   const standbyImg = document.getElementById("standby-img");
@@ -164,12 +165,23 @@
   const guideList = document.getElementById("guide-list");
   const guideClock = document.getElementById("guide-clock");
 
-  function showOSD(text) {
+    function showOSD(text) {
     if (text) infoBox.textContent = text;
     infoBox.classList.remove("hidden");
+    controlsBox.classList.remove("hidden");
     clearTimeout(osdTimeout);
-    osdTimeout = setTimeout(() => infoBox.classList.add("hidden"), 5000);
+    osdTimeout = setTimeout(() => {
+      infoBox.classList.add("hidden");
+      controlsBox.classList.add("hidden");
+    }, 5000);
   }
+
+  function hideOSD() {
+    clearTimeout(osdTimeout);
+    infoBox.classList.add("hidden");
+    controlsBox.classList.add("hidden");
+  }
+
 
   function clearAllTimers() {
     clearTimeout(standbyTimer);
@@ -683,7 +695,13 @@
     else if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); tuneChannel(currentChannelIdx - 1); }
   });
 
-  video.addEventListener("click", () => showOSD());
+   const toggleOSD = () => {
+    if (controlsBox.classList.contains("hidden")) showOSD();
+    else hideOSD();
+  };
+
+  video.addEventListener("click", toggleOSD);
+  standbyScreen.addEventListener("click", toggleOSD);
 </script>
 </body>
 </html>
