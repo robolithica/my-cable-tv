@@ -2,6 +2,7 @@
   {
     "number": 1,
     "name": "TOONAGE: The 80s Cartoon Channel",
+    "type": "series",
     "items": [
       { "id": "Thundarr_the_Barbarian", "series": "Thundarr the Barbarian" },
       { "id": "Blackstar-complete-series-1981", "series": "Blackstar" },
@@ -16,6 +17,7 @@
   {
     "number": 2,
     "name": "80s Cinema",
+    "type": "movie",
     "items": [
       { "id": "european-vacation_202507", "series": "National Lampoon's European Vacation (1985)" },
       { "id": "1984.-the-bounty", "series": "The Bounty (1984)" },
@@ -26,6 +28,7 @@
   {
     "number": 3,
     "name": "Classic Film Rewind",
+    "type": "movie",
     "items": [
       { "id": "the-caine-mutiny-1954_202511", "series": "The Caine Mutiny (1954)" },
       { "id": "kiki-s-delivery-service-1989-superit-cassette-vhs-disney-cartoon-movie-english.-_202605", "series": "Kiki's Delivery Service (1989)" },
