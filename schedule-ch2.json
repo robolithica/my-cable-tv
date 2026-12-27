@@ -1,0 +1,31 @@
+{
+  "templates": {
+    "day_a": [
+      { "_note": "=== 7:00 AM ===", "time": "07:00", "id": "", "series": "" },
+      { "time": "08:30", "id": "", "series": "" },
+      { "_note": "=== 10:00 AM BENCHMARK ===", "time": "10:00", "id": "", "series": "" },
+      { "_note": "=== 12:00 PM NOON BENCHMARK ===", "time": "12:00", "id": "", "series": "" },
+      { "time": "13:30", "id": "", "series": "" },
+      { "_note": "=== 3:00 PM BENCHMARK ===", "time": "15:00", "id": "", "series": "" },
+      { "time": "16:30", "id": "", "series": "" },
+      { "_note": "=== 6:00 PM BENCHMARK ===", "time": "18:00", "id": "", "series": "" },
+      { "_note": "=== 8:00 PM BENCHMARK ===", "time": "20:00", "id": "", "series": "" },
+      { "time": "21:30", "id": "a-nightmare-on-elm-street-1984_202402", "series": "A Nightmare On Elm Street (1984)" },
+      { "_note": "=== 12:00 AM MIDNIGHT BENCHMARK ===", "time": "00:00", "id": "", "series": "" },
+      { "time": "01:30", "id": "", "series": "" },
+      { "time": "03:00", "id": "", "series": "" },
+      { "time": "04:30", "id": "", "series": "" },
+      { "time": "05:30", "id": "", "series": "" },
+      { "_note": "=== FINAL SLOT BEFORE 7:00 AM ===", "time": "06:15", "id": "", "series": "" }
+    ]
+  },
+  "days": {
+    "1": "day_a", "2": "day_a", "3": "day_a", "4": "day_a", "5": "day_a",
+    "6": "day_a", "7": "day_a", "8": "day_a", "9": "day_a", "10": "day_a",
+    "11": "day_a", "12": "day_a", "13": "day_a", "14": "day_a", "15": "day_a",
+    "16": "day_a", "17": "day_a", "18": "day_a", "19": "day_a", "20": "day_a",
+    "21": "day_a", "22": "day_a", "23": "day_a", "24": "day_a", "25": "day_a",
+    "26": "day_a", "27": "day_a", "28": "day_a", "29": "day_a", "30": "day_a",
+    "31": "day_a"
+  }
+}
