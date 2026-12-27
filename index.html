@@ -328,12 +328,21 @@
       const timedSchedule = [];
       const itemCache = {};
 
-      for (let i = 0; i < resolvedSlots.length; i++) {
+            for (let i = 0; i < resolvedSlots.length; i++) {
         const slot = resolvedSlots[i];
         const nextOffset = (i + 1 < resolvedSlots.length) ? resolvedSlots[i + 1].startOffset : 86400;
         const slotDuration = Math.max(60, nextOffset - slot.startOffset);
         const id = extractItemId(slot.id);
-        if (!id) continue;
+        if (!id) {
+          timedSchedule.push({
+            title: "OFF AIR / STANDBY",
+            url: "",
+            duration: 0,
+            slotDuration
+          });
+          continue;
+        }
+
 
         try {
           if (!itemCache[id]) {
