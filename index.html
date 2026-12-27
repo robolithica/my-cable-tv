@@ -353,7 +353,7 @@
           const archiveTitle = (data.metadata && data.metadata.title) ? String(data.metadata.title).trim() : id;
           const seriesTitle = slot.series || archiveTitle;
 
-          const isPlayableExt = (name) => /\.(mp4|mpeg4|m4v|mov|webm|ogv)$/i.test(name);
+          const isPlayableExt = (name) => /\.(mp4|mpeg4|mpeg2|m4v|mov|webm|ogv)$/i.test(name);
           const allValid = (data.files || []).filter(f =>
             f.name && isPlayableExt(f.name) && (parseFloat(f.length) > 0 || parseInt(f.size, 10) > 5000000)
           );
