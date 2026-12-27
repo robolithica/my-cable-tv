@@ -145,7 +145,7 @@
   const SNAP_SECONDS = 1380; // 23-minute default interval
 
   let CHANNELS = [];
-  let MONTHLY_SCHEDULE = {};
+  const channelScheduleCache = {};
   let currentChannelIdx = 0;
   const playlistCache = {};
   let osdTimeout = null;
@@ -293,11 +293,23 @@
 
     const anchorDate = new Date(getMidnightAnchorSec() * 1000);
     const dayOfMonth = String(anchorDate.getDate());
-    const chKey = String(ch.number);
-    const templateRef = MONTHLY_SCHEDULE.days && MONTHLY_SCHEDULE.days[dayOfMonth] && MONTHLY_SCHEDULE.days[dayOfMonth][chKey];
+
+    let chSched = null;
+    if (ch.scheduleFile) {
+      if (!channelScheduleCache[ch.scheduleFile]) {
+        try {
+          const sRes = await fetch(ch.scheduleFile + "?t=" + Date.now());
+          if (sRes.ok) channelScheduleCache[ch.scheduleFile] = await sRes.json();
+        } catch (e) {}
+      }
+      chSched = channelScheduleCache[ch.scheduleFile] || null;
+    }
+
+    const templateRef = chSched && chSched.days && chSched.days[dayOfMonth];
     const templateSlots = typeof templateRef === "string"
-      ? (MONTHLY_SCHEDULE.templates && MONTHLY_SCHEDULE.templates[templateRef])
+      ? (chSched.templates && chSched.templates[templateRef])
       : Array.isArray(templateRef) ? templateRef : null;
+
 
     if (Array.isArray(templateSlots) && templateSlots.length > 0) {
       showOSD(`${chLabel} (LOADING DAY ${dayOfMonth} SCHEDULE...)`);
@@ -664,22 +676,17 @@
     guideOverlay.classList.remove("open");
   });
 
-    document.getElementById("power-btn").addEventListener("click", async () => {
+      document.getElementById("power-btn").addEventListener("click", async () => {
     powerScreen.style.display = "none";
     try {
-      const [chRes, schedRes] = await Promise.all([
-        fetch("channels.json?t=" + Date.now()),
-        fetch("schedule.json?t=" + Date.now()).catch(() => null)
-      ]);
-      CHANNELS = await chRes.json();
-      if (schedRes && schedRes.ok) {
-        MONTHLY_SCHEDULE = await schedRes.json();
-      }
+      const res = await fetch("channels.json?t=" + Date.now());
+      CHANNELS = await res.json();
       tuneChannel(0);
     } catch (e) {
       showOSD("ERROR LOADING CHANNELS.JSON");
     }
   });
+
 
 
   document.getElementById("ch-up").addEventListener("click", () => tuneChannel(currentChannelIdx + 1));
