@@ -138,9 +138,10 @@
 
 <script>
   const IA_HOST = "https://archive" + ".org";
-  const SNAP_SECONDS = 300; // 5-minute clock grid (:00, :05, :10, :15...)
+  const SNAP_SECONDS = 1380; // 23-minute default interval
 
   let CHANNELS = [];
+  let MONTHLY_SCHEDULE = {};
   let currentChannelIdx = 0;
   const playlistCache = {};
   let osdTimeout = null;
@@ -182,11 +183,22 @@
     return `${m}:${s}`;
   }
 
-  function getMidnightAnchorSec() {
+    function getMidnightAnchorSec() {
     const now = new Date();
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-    return Math.floor(midnight.getTime() / 1000);
+    const anchor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 0, 0, 0);
+    if (now.getHours() < 7) {
+      anchor.setDate(anchor.getDate() - 1);
+    }
+    return Math.floor(anchor.getTime() / 1000);
   }
+
+  function parseBroadcastTimeOffsetSec(timeStr) {
+    const [hh, mm] = String(timeStr || "07:00").split(":").map(Number);
+    let offsetHours = (hh || 0) - 7;
+    if (offsetHours < 0) offsetHours += 24;
+    return offsetHours * 3600 + (mm || 0) * 60;
+  }
+
 
   function showStandby(ch, nextShowTitle, targetUnixSec) {
     video.pause();
@@ -258,10 +270,93 @@
     return `${cleanSeries} — ${ep}`;
   }
 
-  async function loadChannelData(idx) {
+    async function loadChannelData(idx) {
     if (playlistCache[idx]) return playlistCache[idx];
     const ch = CHANNELS[idx];
     const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
+
+    const anchorDate = new Date(getMidnightAnchorSec() * 1000);
+    const dayOfMonth = String(anchorDate.getDate());
+    const chKey = String(ch.number);
+    const templateRef = MONTHLY_SCHEDULE.days && MONTHLY_SCHEDULE.days[dayOfMonth] && MONTHLY_SCHEDULE.days[dayOfMonth][chKey];
+    const templateSlots = typeof templateRef === "string"
+      ? (MONTHLY_SCHEDULE.templates && MONTHLY_SCHEDULE.templates[templateRef])
+      : Array.isArray(templateRef) ? templateRef : null;
+
+    if (Array.isArray(templateSlots) && templateSlots.length > 0) {
+      showOSD(`${chLabel} (LOADING DAY ${dayOfMonth} SCHEDULE...)`);
+      const defaultStepSec = (ch.type === "movie") ? 5400 : 1380;
+
+      let cursorOffset = 0;
+      const resolvedSlots = templateSlots.map((s, index) => {
+        if (s.time) {
+          cursorOffset = parseBroadcastTimeOffsetSec(s.time);
+        } else if (index > 0) {
+          cursorOffset += (Number(s.minutes) > 0 ? Number(s.minutes) * 60 : defaultStepSec);
+        }
+        return { ...s, startOffset: cursorOffset };
+      });
+
+      const timedSchedule = [];
+      const itemCache = {};
+
+      for (let i = 0; i < resolvedSlots.length; i++) {
+        const slot = resolvedSlots[i];
+        const nextOffset = (i + 1 < resolvedSlots.length) ? resolvedSlots[i + 1].startOffset : 86400;
+        const slotDuration = Math.max(60, nextOffset - slot.startOffset);
+        const id = extractItemId(slot.id);
+        if (!id) continue;
+
+        try {
+          if (!itemCache[id]) {
+            const res = await fetch(IA_HOST + "/metadata/" + encodeURIComponent(id));
+            itemCache[id] = await res.json();
+          }
+          const data = itemCache[id];
+          const archiveTitle = (data.metadata && data.metadata.title) ? String(data.metadata.title).trim() : id;
+          const seriesTitle = slot.series || archiveTitle;
+
+          const isPlayableExt = (name) => /\.(mp4|mpeg4|m4v|mov|webm|ogv)$/i.test(name);
+          const allValid = (data.files || []).filter(f =>
+            f.name && isPlayableExt(f.name) && (parseFloat(f.length) > 0 || parseInt(f.size, 10) > 5000000)
+          );
+          const mp4Files = allValid.filter(f => /\.(mp4|mpeg4|m4v)$/i.test(f.name));
+          let chosenFiles = mp4Files.length > 0 ? mp4Files : allValid;
+
+          if (!chosenFiles.length) continue;
+
+          if (ch.type === "movie") {
+            chosenFiles.sort((a, b) => {
+              const lenDiff = (parseFloat(b.length) || 0) - (parseFloat(a.length) || 0);
+              if (lenDiff !== 0) return lenDiff;
+              return (parseInt(b.size, 10) || 0) - (parseInt(a.size, 10) || 0);
+            });
+            chosenFiles = [chosenFiles[0]];
+          } else {
+            chosenFiles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+          }
+
+          const epIdx = (Number.isInteger(slot.ep) && slot.ep >= 1) ? (slot.ep - 1) % chosenFiles.length : 0;
+          const vid = chosenFiles[epIdx];
+          const isSingleFile = ch.type === "movie" || chosenFiles.length === 1;
+          const rawDur = parseFloat(vid.length) > 0 ? parseFloat(vid.length) : slotDuration;
+          const dur = Math.min(rawDur, slotDuration);
+
+          timedSchedule.push({
+            title: formatProgramTitle(seriesTitle, vid.name, isSingleFile),
+            url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(vid.name),
+            duration: dur,
+            slotDuration
+          });
+        } catch (err) {}
+      }
+
+      if (timedSchedule.length > 0) {
+        playlistCache[idx] = timedSchedule;
+        return timedSchedule;
+      }
+    }
+
 
     const rawEntries = (ch.items || []).map(entry => {
       if (typeof entry === "string") {
@@ -446,12 +541,22 @@
       }
     };
 
-    const beginPlay = () => {
+        const beginPlay = () => {
       if (seekSec > 0 && seekSec < video.duration) {
         video.currentTime = seekSec;
       }
       video.play().catch(() => {});
+
+      const msUntilSlotEnd = Math.max(500, (slotEndUnix * 1000) - Date.now());
+      standbyTimer = setTimeout(() => {
+        if (currentChannelIdx === idx) {
+          const nextIdx = (slotIndex + 1) % playlist.length;
+          const nextShow = playlist[nextIdx];
+          playSlotAt(idx, nextIdx, 0, slotEndUnix + nextShow.slotDuration);
+        }
+      }, msUntilSlotEnd);
     };
+
 
     if (video.readyState >= 1) beginPlay();
     else {
@@ -543,16 +648,23 @@
     guideOverlay.classList.remove("open");
   });
 
-  document.getElementById("power-btn").addEventListener("click", async () => {
+    document.getElementById("power-btn").addEventListener("click", async () => {
     powerScreen.style.display = "none";
     try {
-      const res = await fetch("channels.json?t=" + Date.now());
-      CHANNELS = await res.json();
+      const [chRes, schedRes] = await Promise.all([
+        fetch("channels.json?t=" + Date.now()),
+        fetch("schedule.json?t=" + Date.now()).catch(() => null)
+      ]);
+      CHANNELS = await chRes.json();
+      if (schedRes && schedRes.ok) {
+        MONTHLY_SCHEDULE = await schedRes.json();
+      }
       tuneChannel(0);
     } catch (e) {
       showOSD("ERROR LOADING CHANNELS.JSON");
     }
   });
+
 
   document.getElementById("ch-up").addEventListener("click", () => tuneChannel(currentChannelIdx + 1));
   document.getElementById("ch-down").addEventListener("click", () => tuneChannel(currentChannelIdx - 1));
