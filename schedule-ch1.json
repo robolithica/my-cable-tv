@@ -2,8 +2,8 @@
   "templates": {
     "day_a": [
       { "_note": "=== 7:00 AM ===", "time": "07:00", "id": "", "series": "", "ep": 1 },
-      { "_note": "=== ~7:23 AM ===", "id": "", "series": "", "ep": 1 },
-      { "_note": "=== ~7:46 AM ===", "id": "", "series": "", "ep": 1 },
+      { "_note": "=== ~7:23 AM ===", "id": "7-the-overthrow-of-merklynn", "series": "Visionaries", "ep": 1 },
+      { "_note": "=== ~7:46 AM ===", "id": "bionic-six-complete", "series": "Bionic Six", "ep": 1 },
       { "_note": "=== ~8:09 AM ===", "id": "", "series": "", "ep": 1 },
       { "_note": "=== ~8:32 AM ===", "id": "", "series": "", "ep": 1 },
       { "_note": "=== ~8:55 AM ===", "id": "", "series": "", "ep": 1 },
