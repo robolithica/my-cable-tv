@@ -208,13 +208,12 @@
     return Math.floor(anchor.getTime() / 1000);
   }
 
-  function parseBroadcastTimeOffsetSec(timeStr) {
-    const [hh, mm] = String(timeStr || "07:00").split(":").map(Number);
+   function parseBroadcastTimeOffsetSec(timeStr) {
+    const [hh, mm, ss] = String(timeStr || "07:00").split(":").map(Number);
     let offsetHours = (hh || 0) - 7;
     if (offsetHours < 0) offsetHours += 24;
-    return offsetHours * 3600 + (mm || 0) * 60;
+    return offsetHours * 3600 + (mm || 0) * 60 + (ss || 0);
   }
-
 
   function showStandby(ch, nextShowTitle, targetUnixSec) {
     video.pause();
@@ -316,14 +315,16 @@
       const defaultStepSec = (ch.type === "movie") ? 5400 : 1380;
 
       let cursorOffset = 0;
-      const resolvedSlots = templateSlots.map((s, index) => {
+      const resolvedSlots = templateSlots.map((s) => {
         if (s.time) {
           cursorOffset = parseBroadcastTimeOffsetSec(s.time);
-        } else if (index > 0) {
-          cursorOffset += (Number(s.minutes) > 0 ? Number(s.minutes) * 60 : defaultStepSec);
         }
-        return { ...s, startOffset: cursorOffset };
+        const startOffset = cursorOffset;
+        const durationSec = Number(s.minutes) > 0 ? Number(s.minutes) * 60 : defaultStepSec;
+        cursorOffset += durationSec;
+        return { ...s, startOffset };
       });
+
 
       const timedSchedule = [];
       const itemCache = {};
