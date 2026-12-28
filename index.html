@@ -405,8 +405,11 @@
           const rawDur = parseFloat(vid.length) > 0 ? Math.max(0, parseFloat(vid.length) - startAt) : slotDuration;
           const dur = Math.min(rawDur, slotDuration);
 
+                    const prog = formatProgramTitle(seriesTitle, vid.name, isSingleFile);
           timedSchedule.push({
-            title: formatProgramTitle(seriesTitle, vid.name, isSingleFile),
+            title: prog.full,
+            seriesTitle: prog.series,
+            episodeTitle: prog.episode,
             url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(vid.name),
             duration: dur,
             slotDuration,
@@ -466,12 +469,16 @@
 
           const isSingleFile = ch.type === "movie" || chosenFiles.length === 1;
 
-          const episodes = chosenFiles.map(vid => ({
-            title: formatProgramTitle(seriesTitle, vid.name, isSingleFile),
-            url: IA_HOST + "/download/" + encodeURIComponent(entry.id) + "/" + encodeURIComponent(vid.name),
-            duration: parseFloat(vid.length) > 0 ? parseFloat(vid.length) : 5400
-          }));
-
+            const episodes = chosenFiles.map(vid => {
+            const prog = formatProgramTitle(seriesTitle, vid.name, isSingleFile);
+            return {
+              title: prog.full,
+              seriesTitle: prog.series,
+              episodeTitle: prog.episode,
+              url: IA_HOST + "/download/" + encodeURIComponent(entry.id) + "/" + encodeURIComponent(vid.name),
+              duration: parseFloat(vid.length) > 0 ? parseFloat(vid.length) : 5400
+            };
+          });
 
           const isMultiPart = chosenFiles.length > 1 && chosenFiles.every(f =>
             /(part|pt|disc|disk|cd|side|vol|reel)[\s._-]*\d+/i.test(f.name)
@@ -589,7 +596,10 @@
     }
 
     hideStandby();
-    showOSD(`${chLabel} | ${item.title}`);
+    const topLine = item.seriesTitle ? `${chLabel} | ${item.seriesTitle}` : `${chLabel} | ${item.title}`;
+    const osdText = item.episodeTitle ? `${topLine}\n${item.episodeTitle}` : topLine;
+    showOSD(osdText);
+
     video.src = item.url;
     video.load();
 
