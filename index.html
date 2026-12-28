@@ -63,6 +63,8 @@
       text-shadow: 0 0 6px #0cbceb;
       transition: opacity 0.4s ease;
       max-width: 85%;
+      white-space: pre-line;
+      line-height: 1.4;
     }
     .controls {
       pointer-events: auto; display: flex; gap: 12px; align-self: flex-end;
@@ -279,7 +281,9 @@
 
     function formatProgramTitle(seriesName, rawFileName, isSingleFile) {
     const cleanSeries = String(seriesName || "").trim();
-    if (isSingleFile) return cleanSeries;
+    if (isSingleFile) {
+      return { series: cleanSeries, episode: "", full: cleanSeries };
+    }
 
     let ep = String(rawFileName || "")
       .split("/").pop()
@@ -295,9 +299,13 @@
     }
 
     if (!ep || ep.toLowerCase() === cleanSeries.toLowerCase()) {
-      return cleanSeries;
+      return { series: cleanSeries, episode: "", full: cleanSeries };
     }
-    return `${cleanSeries} — ${ep}`;
+    return {
+      series: cleanSeries,
+      episode: ep,
+      full: `${cleanSeries} — ${ep}`
+    };
   }
 
     async function loadChannelData(idx) {
