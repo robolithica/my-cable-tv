@@ -14,6 +14,19 @@
     }
     video { width: 100%; height: 100%; object-fit: contain; background: #000; }
 
+    /* Persistent Bottom-Left Station Watermark */
+    #station-logo {
+      position: fixed;
+      bottom: 4%;
+      left: 4%;
+      width: 90px; /* Adjust size as needed */
+      height: auto;
+      opacity: 0.55; /* Classic semi-transparent broadcast bug look */
+      pointer-events: none; /* Allows clicks to pass through to toggle OSD */
+      z-index: 4; /* Sits above video (1), below standby screen (5) and OSD (10) */
+      display: none; /* Hidden until power is turned on */
+    }
+      
     /* Standby / Bumper Screen between end of show and next :05 mark */
     #standby-screen {
       position: fixed; inset: 0;
@@ -114,6 +127,8 @@
   </div>
 
   <video id="tv-player" playsinline webkit-playsinline preload="auto"></video>
+  <video id="tv-player" playsinline webkit-playsinline preload="auto"></video>
+  <img id="station-logo" src="your-logo.png" alt="Station Logo" />
 
   <div id="standby-screen">
     <img id="standby-img" alt="Station Standby" />
@@ -704,6 +719,7 @@
 
       document.getElementById("power-btn").addEventListener("click", async () => {
     powerScreen.style.display = "none";
+      document.getElementById("station-logo").style.display = "block";
     try {
       const res = await fetch("channels.json?t=" + Date.now());
       CHANNELS = await res.json();
