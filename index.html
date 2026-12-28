@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Archive Cable TV</title>
-  <style>
+    <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body, html {
       width: 100vw; height: 100vh;
@@ -17,25 +17,25 @@
     /* Standby / Bumper Screen between end of show and next :05 mark */
     #standby-screen {
       position: fixed; inset: 0;
-      background: radial-gradient(circle at center, #142222 0%, #050505 100%);
+      background: radial-gradient(circle at center, #081e26 0%, #050505 100%);
       display: none; flex-direction: column; justify-content: center; align-items: center;
       text-align: center; padding: 6%; z-index: 5; gap: 18px;
     }
     #standby-screen.active { display: flex; }
     #standby-img {
       max-width: 75vw; max-height: 48vh;
-      border: 3px solid #0ff; border-radius: 8px;
+      border: 3px solid #0cbceb; border-radius: 8px;
       display: none;
     }
     #standby-title {
-      font-size: 2rem; color: #0ff; font-weight: bold;
-      text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+      font-size: 2rem; color: #0cbceb; font-weight: bold;
+      text-shadow: 0 0 10px rgba(12, 188, 235, 0.5);
     }
     #standby-next { font-size: 1.35rem; color: #eee; max-width: 80%; }
     #standby-countdown {
-      font-size: 1.7rem; color: #9f9; font-weight: bold;
-      border: 2px solid #0ff; padding: 8px 20px; border-radius: 6px;
-      background: rgba(0, 255, 255, 0.08);
+      font-size: 1.7rem; color: #8ce3fa; font-weight: bold;
+      border: 2px solid #0cbceb; padding: 8px 20px; border-radius: 6px;
+      background: rgba(12, 188, 235, 0.08);
     }
 
     #osd {
@@ -45,13 +45,13 @@
     }
     .channel-bug {
       background: rgba(0, 0, 0, 0.85);
-      border: 2px solid #0ff; color: #0ff;
+      border: 2px solid #0cbceb; color: #0cbceb;
       padding: 10px 18px; font-size: 1.3rem; font-weight: bold;
-      text-shadow: 0 0 6px #0ff;
+      text-shadow: 0 0 6px #0cbceb;
       transition: opacity 0.4s ease;
       max-width: 85%;
     }
-       .controls {
+    .controls {
       pointer-events: auto; display: flex; gap: 12px; align-self: flex-end;
       transition: opacity 0.4s ease;
     }
@@ -62,29 +62,29 @@
       padding: 14px 22px; font-size: 1.1rem; font-family: inherit;
       cursor: pointer; border-radius: 6px;
     }
-    button:focus, button:hover { background: #0ff; color: #000; border-color: #0ff; outline: none; }
+    button:focus, button:hover { background: #0cbceb; color: #000; border-color: #0cbceb; outline: none; }
     #power-screen {
       position: fixed; inset: 0; background: #111;
       display: flex; flex-direction: column; justify-content: center; align-items: center;
       z-index: 30; gap: 20px; text-align: center; padding: 20px;
     }
-    #power-btn { font-size: 1.8rem; padding: 20px 40px; border-color: #0ff; color: #0ff; }
-    #power-btn:focus, #power-btn:hover { background: #0ff; color: #000; }
+    #power-btn { font-size: 1.8rem; padding: 20px 40px; border-color: #0cbceb; color: #0cbceb; }
+    #power-btn:focus, #power-btn:hover { background: #0cbceb; color: #000; }
 
     /* Live TV Guide Overlay */
     #guide-overlay {
       position: fixed; inset: 6%;
       background: rgba(5, 12, 24, 0.94);
-      border: 3px solid #0ff; border-radius: 10px;
+      border: 3px solid #0cbceb; border-radius: 10px;
       padding: 20px; z-index: 20;
       display: none; flex-direction: column; gap: 14px;
-      box-shadow: 0 0 30px rgba(0, 255, 255, 0.25);
+      box-shadow: 0 0 30px rgba(12, 188, 235, 0.25);
     }
     #guide-overlay.open { display: flex; }
     .guide-header {
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 2px solid #0ff; padding-bottom: 10px;
-      color: #0ff; font-size: 1.4rem; font-weight: bold;
+      border-bottom: 2px solid #0cbceb; padding-bottom: 10px;
+      color: #0cbceb; font-size: 1.4rem; font-weight: bold;
     }
     #guide-list {
       overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
@@ -97,11 +97,11 @@
       display: flex; flex-direction: column; gap: 6px;
     }
     .guide-row:hover, .guide-row:focus, .guide-row.active-ch {
-      border-color: #0f0; background: rgba(0, 255, 255, 0.12); outline: none;
+      border-color: #0cbceb; background: rgba(12, 188, 235, 0.12); outline: none;
     }
-    .guide-ch-title { color: #0ff; font-weight: bold; font-size: 1.15rem; }
+    .guide-ch-title { color: #0cbceb; font-weight: bold; font-size: 1.15rem; }
     .guide-slot { font-size: 0.98rem; color: #eee; }
-    .guide-slot span { color: #9f9; font-weight: bold; }
+    .guide-slot span { color: #8ce3fa; font-weight: bold; }
     .hidden { opacity: 0; }
   </style>
 </head>
