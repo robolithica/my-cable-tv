@@ -61,5 +61,18 @@
       { "id": "the-bridge-on-the-river-kwai-1957_202511", "series": "The Bridge on the River Kwai (1957)" },
       { "id": "mr.-smith-goes-to-washington", "series": "Mr. Smith Goes to Washington (1939)" }
     ]
+  },
+   {
+    "number": 4,
+    "name": "Poopy Butt",
+    "type": "series",
+    "scheduleFile": "schedule-ch4.json",
+    "items": [
+      { "id": "mlp-fim-all-9-seasons-plus-movie", "series": "My Little Pony" },
+      { "id": "", "series": "Peppa Pig" },
+      { "id": "", "series": "iCarly" },
+      { "id": "", "series": "Masha's Scary Stories" },
+      { "id": "", "series": "Tom & Jerry" }
+    ]
   }
 ]
