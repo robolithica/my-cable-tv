@@ -379,6 +379,19 @@
           const rawDur = parseFloat(vid.length) > 0 ? parseFloat(vid.length) : slotDuration;
           const dur = Math.min(rawDur, slotDuration);
 
+          const startAt = Number(slot.startAt) > 0 ? Number(slot.startAt) : 0;
+          const rawDur = parseFloat(vid.length) > 0 ? Math.max(0, parseFloat(vid.length) - startAt) : slotDuration;
+          const dur = Math.min(rawDur, slotDuration);
+
+          timedSchedule.push({
+            title: formatProgramTitle(seriesTitle, vid.name, isSingleFile),
+            url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(vid.name),
+            duration: dur,
+            slotDuration,
+            startAt
+          });
+
+
           timedSchedule.push({
             title: formatProgramTitle(seriesTitle, vid.name, isSingleFile),
             url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(vid.name),
@@ -590,9 +603,10 @@
       }
     };
 
-        const beginPlay = () => {
-      if (seekSec > 0 && seekSec < video.duration) {
-        video.currentTime = seekSec;
+      const beginPlay = () => {
+      const targetTime = (item.startAt || 0) + seekSec;
+      if (targetTime > 0 && targetTime < video.duration) {
+        video.currentTime = targetTime;
       }
       video.play().catch(() => {});
 
