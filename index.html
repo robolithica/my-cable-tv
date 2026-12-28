@@ -390,14 +390,6 @@
             slotDuration,
             startAt
           });
-
-
-          timedSchedule.push({
-            title: formatProgramTitle(seriesTitle, vid.name, isSingleFile),
-            url: IA_HOST + "/download/" + encodeURIComponent(id) + "/" + encodeURIComponent(vid.name),
-            duration: dur,
-            slotDuration
-          });
         } catch (err) {}
       }
 
