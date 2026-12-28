@@ -1,12 +1,12 @@
 {
   "templates": {
     "day_a": [
-      { "time": "07:00", "id": "", "series": "", "ep": 1 },
-      { "time": "07:05", "id": "", "series": "", "ep": 1 },
-      { "time": "07:10", "id": "", "series": "", "ep": 1 },
-      { "time": "07:25", "id": "7-the-overthrow-of-merklynn", "series": "Visionaries", "ep": 1 },
-      { "time": "08:57", "id": "bionic-six-complete", "series": "Bionic Six", "ep": 1 },
-      { "time": "09:18", "id": "80-s-commercials-vol-1.-title-1", "series": "Commercial Break", "ep": 1, "startAt": 69 },
+      { "time": "07:00", "id": "muppet_babies", "series": "Jim Henson's Muppet Babies", "ep": 2 },
+      { "time": "07:24:11", "id": "80-s-commercials-vol-1.-title-1", "series": "Commercial Break", "ep": 1, "startAt": 0 },
+      { "time": "07:25:00", "id": "heathcliff-and-the-catillac-cats-1984-complete-series", "series": "Heathcliff & the Catillac Cats", "ep": 3 },
+      { "time": "07:36:05", "id": "heathcliff-and-the-catillac-cats-1984-complete-series", "series": "Heathcliff & the Catillac Cats", "ep": 4 },
+      { "time": "07:47:10", "id": "80-s-commercials-vol-1.-title-1", "series": "Commercial Break", "ep": 1, "startAt": 60 },
+      { "time": "07:50:00", "id": "inspector-gadget-go-go-gadget-series/Inspector+Gadget+S01E02+Monster+Lake.mp4", "series": "Inspector Gadget", "ep": 1 },
       { "time": "09:20", "id": "bravestarr-bci-dvd", "series": "BraveStarr", "ep": 12 },
       { "time": "09:30", "id": "", "series": "", "ep": 1 },
       { "time": "9:29", "id": "bionic-six-complete", "series": "Bionic Six", "ep": 1 },
