@@ -572,8 +572,20 @@
       }
     };
 
+        let retryCount = 0;
+
     video.onerror = () => {
-      if (currentChannelIdx === idx) {
+      if (currentChannelIdx !== idx) return;
+      if (retryCount < 2) {
+        retryCount++;
+        const currentLiveSeek = seekSec + retryCount * 1.5;
+        setTimeout(() => {
+          if (currentChannelIdx === idx && currentLiveSeek < item.duration) {
+            video.src = item.url;
+            video.load();
+          }
+        }, 1500);
+      } else {
         enterStandbyUntilNextSlot(idx, slotIndex, slotEndUnix);
       }
     };
