@@ -46,7 +46,7 @@
       { "time": "18:00:00", "id": "silver-hawks-1986", "series": "SilverHawks", "ep": 13 },
       { "time": "18:22:00", "id": "bionic-six-complete", "series": "Bionic Six", "ep": 1 },
       { "time": "18:53", "id": "", "series": "", "ep": 1 },
-      { "time": "19:00:00", "id": "thundercats-exodus-vhs", "series": "Thundercats: Exodus", "ep": 1; "startAt": 32, "stopAt": 4860 },
+      { "time": "19:00:00", "id": "thundercats-exodus-vhs", "series": "Thundercats: Exodus", "ep": 1; "startAt": 32; "stopAt": 4860 },
       { "time": "20:21:00", "id": "", "series": "", "ep": 1 },
       { "time": "20:02", "id": "", "series": "", "ep": 1 },
       { "time": "20:25", "id": "", "series": "", "ep": 1 },
