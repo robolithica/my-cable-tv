@@ -1,23 +1,22 @@
 {
   "templates": {
     "day_a": [
-      { "_note": "=== 7:00 AM ===", "time": "07:00", "id": "", "series": "" },
-      { "time": "08:30", "id": "", "series": "" },
-      { "_note": "=== 10:00 AM BENCHMARK ===", "time": "10:00", "id": "", "series": "" },
-      { "_note": "=== 12:00 PM NOON BENCHMARK ===", "time": "12:00", "id": "", "series": "" },
-      { "time": "13:30", "id": "", "series": "" },
-      { "_note": "=== 3:00 PM BENCHMARK ===", "time": "15:00", "id": "", "series": "" },
-      { "time": "16:30", "id": "", "series": "" },
-      { "_note": "=== 6:00 PM BENCHMARK ===", "time": "18:00", "id": "", "series": "" },
-      { "_note": "=== 8:00 PM BENCHMARK ===", "time": "20:00", "id": "", "series": "" },
-      { "time": "21:30", "id": "a-nightmare-on-elm-street-1984_202402", "series": "A Nightmare On Elm Street (1984)" },
-      { "time": "23:00", "id": "cartoon-the-life-and-adventures-of-santa-claus", "series": "The Life & Adventures of Santa Claus (1985)" },
-      { "_note": "=== 12:00 AM MIDNIGHT BENCHMARK ===", "time": "00:00", "id": "", "series": "" },
-      { "time": "01:30", "id": "", "series": "" },
-      { "time": "03:00", "id": "", "series": "" },
-      { "time": "04:30", "id": "", "series": "" },
-      { "time": "05:30", "id": "", "series": "" },
-      { "_note": "=== FINAL SLOT BEFORE 7:00 AM ===", "time": "06:15", "id": "", "series": "" }
+      { "time": "07:00", "id": "", "series": "", "ep": 1 },
+      { "time": "08:30", "id": "", "series": "", "ep": 1 },
+      { "time": "10:00", "id": "", "series": "", "ep": 1 },
+      { "time": "11:30", "id": "", "series": "", "ep": 1 },
+      { "time": "13:00", "id": "", "series": "", "ep": 1 },
+      { "time": "14:30", "id": "", "series": "", "ep": 1 },
+      { "time": "16:00", "id": "", "series": "", "ep": 1 },
+      { "time": "18:58:15", "id": "fire-and-ice_202107", "series": "Fire & Ice - Trailer", "ep": 1 },
+      { "time": "19:00", "id": "fire-and-ice_202405", "series": "Fire & Ice (1983)", "ep": 1 },
+      { "time": "20:18:15", "id": "turner_video_1598", "series": "The Monster Squad - Trailer", "ep": 1 },
+      { "time": "20:20:00", "id": "the-monster-squad-1987-dvd-rip", "series": "The Monster Squad (1985)", "ep": 1 },
+      { "time": "21:42:00", "id": "turner_video_47892", "series": "UHF - Trailer", "ep": 1 },
+      { "time": "21:45:00", "id": "uhf.-1989", "series": "UHF (1989)", "ep": 1 },
+      { "time": "23:20:00", "id": "near-dark-1987", "series": "Near Dark", "ep": 1, "startAt": 5 },
+      { "time": "23:22:00", "id": "north-shore-1987", "series": "North Shore (1987)", "ep": 1 },
+      { "time": "24:57:00", "id": "", "series": "", "ep": 1 }
     ]
   },
   "days": {
