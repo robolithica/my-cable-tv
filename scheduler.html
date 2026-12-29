@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RETCO Schedule Builder</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070b10; color: #eee;
+      font-family: 'Courier New', Courier, monospace;
+      padding: 20px; line-height: 1.4;
+    }
+    h1, h2 { color: #0cbceb; text-shadow: 0 0 8px rgba(12, 188, 235, 0.35); }
+    h1 { font-size: 1.6rem; margin-bottom: 6px; }
+    .subtitle { color: #8ce3fa; font-size: 0.92rem; margin-bottom: 18px; }
+
+    .panel {
+      background: #0d141d; border: 2px solid #0cbceb;
+      border-radius: 8px; padding: 16px; margin-bottom: 18px;
+      box-shadow: 0 0 18px rgba(12, 188, 235, 0.12);
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-bottom: 14px;
+    }
+    .settings-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 12px;
+    }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #8ce3fa; }
+    input, select, textarea {
+      background: #05080c; color: #fff; border: 1px solid #2b4c59;
+      padding: 8px 10px; border-radius: 5px; font-family: inherit; font-size: 0.92rem;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #0cbceb; outline: none; }
+
+    button {
+      background: #102029; color: #0cbceb; border: 2px solid #0cbceb;
+      padding: 9px 14px; border-radius: 6px; font-family: inherit;
+      font-weight: bold; font-size: 0.9rem; cursor: pointer;
+    }
+    button:hover { background: #0cbceb; color: #000; }
+    button.primary { background: #0cbceb; color: #000; }
+    button.primary:hover { background: #8ce3fa; border-color: #8ce3fa; }
+    button.danger { border-color: #ff5c5c; color: #ff5c5c; padding: 4px 8px; font-size: 0.8rem; }
+    button.danger:hover { background: #ff5c5c; color: #000; }
+    button.mini { padding: 4px 8px; font-size: 0.8rem; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
+    th {
+      text-align: left; color: #0cbceb; border-bottom: 2px solid #0cbceb;
+      padding: 8px 6px; white-space: nowrap;
+    }
+    td { padding: 6px; border-bottom: 1px solid #1b2a36; vertical-align: middle; }
+    tr.commercial-row { background: rgba(12, 188, 235, 0.08); }
+    tr.commercial-row td { color: #8ce3fa; }
+    .time-badge { color: #0cbceb; font-weight: bold; white-space: nowrap; }
+    .dur-badge { color: #8ce3fa; font-size: 0.82rem; white-space: nowrap; }
+
+    #status-bar {
+      padding: 8px 12px; border-radius: 5px; background: rgba(12, 188, 235, 0.1);
+      border-left: 4px solid #0cbceb; color: #8ce3fa; font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+    textarea#json-output {
+      width: 100%; height: 280px; font-size: 0.84rem; line-height: 1.35;
+      margin-top: 10px;
+    }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  </style>
+</head>
+<body>
+
+  <h1>RETCO SCHEDULE BUILDER</h1>
+  <p class="subtitle">Drop in your shows, auto-calculate 07:00–07:00 clocks &amp; commercial startAt offsets, and advance episodes in one click.</p>
+
+  <div id="status-bar">Ready. Click "Fetch Archive.org Runtimes" to sync exact video lengths from Archive.org.</div>
+
+  <!-- Global Settings -->
+  <div class="panel">
+    <div class="settings-grid">
+      <label>
+        Template Name
+        <input type="text" id="template-name" value="day_a" />
+      </label>
+      <label>
+        Commercial Reel Archive ID
+        <input type="text" id="comm-id" value="80-s-commercials-vol-1.-title-1" />
+      </label>
+      <label>
+        Commercial Reel Start Offset (sec)
+        <input type="number" id="comm-start-offset" value="0" min="0" />
+      </label>
+      <label>
+        Snap Shows to Next Minute Grid
+        <select id="snap-minutes">
+          <option value="5" selected>Every 5 mins (:00, :05, :10, :15...)</option>
+          <option value="1">Every 1 min (exact minute)</option>
+          <option value="15">Every 15 mins (:00, :15, :30, :45)</option>
+          <option value="0">Back-to-back (no commercial padding)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="toolbar">
+      <button class="primary" id="btn-fetch">1. Fetch Archive.org Runtimes</button>
+      <button id="btn-advance">2. Advance All Series +1 Ep</button>
+      <button id="btn-recalc">Recalculate Clocks</button>
+      <button id="btn-save-template">Save to Active JSON</button>
+      <label style="flex-direction: row; align-items: center; gap: 6px; margin-left: auto; cursor: pointer;">
+        <span style="border: 1px solid #0cbceb; padding: 8px 12px; border-radius: 6px; color: #0cbceb;">Load Existing JSON</span>
+        <input type="file" id="file-import" accept=".json" style="display:none;" />
+      </label>
+    </div>
+  </div>
+
+  <!-- Add Show Form -->
+  <div class="panel">
+    <h2 style="font-size: 1.1rem; margin-bottom: 10px;">Add Show / Movie to Lineup</h2>
+    <div class="settings-grid">
+      <label>
+        Archive.org Item ID or URL
+        <input type="text" id="new-id" placeholder="e.g. muppet_babies" />
+      </label>
+      <label>
+        Series / Display Title
+        <input type="text" id="new-series" placeholder="e.g. Muppet Babies" />
+      </label>
+      <label>
+        Episode #
+        <input type="number" id="new-ep" value="1" min="1" />
+      </label>
+      <label>
+        Optional Start / Stop (sec or MM:SS)
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="new-start" placeholder="startAt" style="width:50%;" />
+          <input type="text" id="new-stop" placeholder="stopAt" style="width:50%;" />
+        </div>
+      </label>
+    </div>
+    <div class="toolbar" style="margin-bottom:0;">
+      <button id="btn-add-show">+ Add Show to Bottom</button>
+      <label style="flex-direction: row; align-items: center; gap: 6px; color: #eee;">
+        <input type="checkbox" id="new-comm-after" checked />
+        Insert "Coming Up" commercial break after this show
+      </label>
+    </div>
+  </div>
+
+  <!-- Lineup Table -->
+  <div class="panel">
+    <div class="flex-between">
+      <h2 style="font-size: 1.1rem;">Calculated Broadcast Lineup (Starts 07:00)</h2>
+      <span id="total-summary" style="color: #8ce3fa; font-size: 0.9rem;"></span>
+    </div>
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Start Time</th>
+            <th>Type</th>
+            <th>Series / Promo Title</th>
+            <th>Archive ID</th>
+            <th>Ep</th>
+            <th>Start / Stop</th>
+            <th>Runtime</th>
+            <th>Break After?</th>
+            <th>Order</th>
+          </tr>
+        </thead>
+        <tbody id="lineup-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Export JSON -->
+  <div class="panel">
+    <div class="flex-between">
+      <h2 style="font-size: 1.1rem;">Generated Schedule JSON</h2>
+      <div class="toolbar" style="margin-bottom:0;">
+        <button id="btn-copy">Copy JSON</button>
+        <button class="primary" id="btn-download">Download schedule.json</button>
+      </div>
+    </div>
+    <textarea id="json-output" spellcheck="false"></textarea>
+  </div>
+
+<script>
+  const IA_HOST = "https://archive.org";
+  const metaCache = {};
+
+  let lineup = [
+    { id: "muppet_babies", series: "Jim Henson's Muppet Babies", ep: 2, duration: 1451, commAfter: true },
+    { id: "heathcliff-and-the-catillac-cats-1984-complete-series", series: "Heathcliff & the Catillac Cats", ep: 3, duration: 665, commAfter: false },
+    { id: "heathcliff-and-the-catillac-cats-1984-complete-series", series: "Heathcliff & the Catillac Cats", ep: 4, duration: 665, commAfter: true },
+    { id: "inspector-gadget-go-go-gadget-series", series: "Inspector Gadget", ep: 1, duration: 1348, commAfter: true },
+    { id: "rainbow-brite-complete-vhs-set", series: "Rainbow Brite", ep: 1, duration: 1276, commAfter: true },
+    { id: "bionic-six-complete", series: "Bionic Six", ep: 1, duration: 1260, commAfter: false },
+    { id: "7-the-overthrow-of-merklynn", series: "Visionaries: Knights of the Magical Light", ep: 2, duration: 1344, commAfter: true },
+    { id: "bravestarr-bci-dvd", series: "BraveStarr", ep: 4, duration: 1394, commAfter: true },
+    { id: "DinoRidersEpisode1TheAdventureBegins", series: "DinoRiders", ep: 5, duration: 1284, commAfter: true },
+    { id: "dragons-lair-complete-series-1984", series: "Dragon's Lair", ep: 6, duration: 1260, commAfter: true },
+    { id: "vts-01-1_20210129", series: "G.I.Joe: A Real American Hero", ep: 1, duration: 1803, commAfter: false },
+    { id: "vts-01-1_20210129", series: "G.I.Joe: A Real American Hero", ep: 2, duration: 1818, commAfter: true },
+    { id: "vts-01-1_20210129", series: "G.I.Joe: A Real American Hero", ep: 3, duration: 1807, commAfter: false },
+    { id: "vts-01-1_20210129", series: "G.I.Joe: A Real American Hero", ep: 4, duration: 455, commAfter: true },
+    { id: "HulkHoganSRockNWrestlingAllTimeChampSpecialAnima", series: "Hulk Hogan's Rock N' Wrestling", ep: 5, duration: 1436, commAfter: true },
+    { id: "j4yce-and-wheeled-w4rriors", series: "Jayce & the Wheeled Warriors", ep: 6, duration: 1320, commAfter: false },
+    { id: "mysterious-cities-of-gold", series: "Mysterious Cities of Gold", ep: 7, duration: 1680, commAfter: false },
+    { id: "Dungeons_and_Dragons", series: "Dungeons & Dragons", ep: 6, duration: 1313, commAfter: true },
+    { id: "Thundarr_the_Barbarian", series: "Thundarr the Barbarian", ep: 6, duration: 1200, commAfter: false },
+    { id: "spider-man-and-his-amazing-friends_202403", series: "Spider-Man & His Amazing", ep: 5, duration: 1431, commAfter: true },
+    { id: "ulysses-31-1981-complete-series", series: "Ulysses 31", ep: 1, duration: 1440, commAfter: true },
+    { id: "spider-man-and-his-amazing-friends_202403", series: "Spider-Man & His Amazing", ep: 5, duration: 1431, commAfter: true },
+    { id: "ulysses-31-1981-complete-series", series: "Ulysses 31", ep: 1, duration: 1440, commAfter: true },
+    { id: "x-men-pryde-of-the-x-men-1989", series: "X-Men: Pryde of the X-Men", ep: 1, startAt: 142, stopAt: 1410, duration: 1268, commAfter: false },
+    { id: "h3-man-mast3r-of-univers3", series: "He-Man and the Masters of the Universe", ep: 10, duration: 1352, commAfter: true },
+    { id: "bravestarr-the-movie-1988", series: "BraveStarr: The Movie (1988)", ep: 1, duration: 5220, commAfter: false },
+    { id: "sectaurs-warriors-of-symbion-episode-4-trapped-in-the-acid-desert-hd-remastered", series: "Sectaurs: Warriors of Symbion", ep: 1, duration: 1279, commAfter: true },
+    { id: "silverhawks-hd", series: "SilverHawks", ep: 16, duration: 1200, commAfter: false },
+    { id: "challenge-of-the-gobots", series: "Challenge of the GoBots", ep: 2, duration: 1320, commAfter: false },
+    { id: "voltron-the-defender-of-the-universe-vehicle-force-1984", series: "Voltron: Vehicle Force", ep: 4, duration: 1390, commAfter: true },
+    { id: "thundercats-exodus-vhs", series: "Thundercats: Exodus", ep: 1, startAt: 32, stopAt: 4860, duration: 4828, commAfter: true },
+    { id: "the-new-adventures-of-zorro-episode-05-turnabout", series: "The New Adventures of Zorro", ep: 6, duration: 1260, commAfter: false },
+    { id: "04-strangers-on-the-ice", series: "Pole Position", ep: 1, duration: 1440, commAfter: true },
+    { id: "Thundarr_the_Barbarian", series: "Thundarr the Barbarian", ep: 7, duration: 4830, commAfter: false },
+    { id: "Thundarr_the_Barbarian", series: "Thundarr the Barbarian", ep: 8, duration: 1230, commAfter: true }
+  ];
+
+  let masterJson = {
+    templates: {},
+    days: Object.fromEntries(Array.from({ length: 31 }, (_, i) => [String(i + 1), "day_a"]))
+  };
+
+  function setStatus(msg) {
+    document.getElementById("status-bar").textContent = msg;
+  }
+
+  function extractItemId(raw) {
+    const str = String(raw || "").trim();
+    const match = str.match(/\/details\/([^\/?#]+)/);
+    return match ? match[1] : str.split("/")[0];
+  }
+
+  function parseOffsetSeconds(val) {
+    if (typeof val === "number") return val > 0 ? val : 0;
+    const str = String(val || "").trim();
+    if (!str) return 0;
+    if (!str.includes(":")) return Number(str) > 0 ? Number(str) : 0;
+    const parts = str.split(":").map(Number);
+    if (parts.some(isNaN)) return 0;
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    return 0;
+  }
+
+  function formatClockFrom7AM(offsetSec) {
+    const totalSec = (7 * 3600 + Math.round(offsetSec)) % 86400;
+    const hh = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+    const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+    const ss = String(totalSec % 60).padStart(2, "0");
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function formatDuration(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const m = Math.floor(s / 60);
+    const rem = String(s % 60).padStart(2, "0");
+    return `${m}:${rem}`;
+  }
+
+  async function fetchArchiveItem(id) {
+    if (metaCache[id]) return metaCache[id];
+    const res = await fetch(`${IA_HOST}/metadata/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const isPlayable = (name) => /\.(mp4|mpeg4|mpeg2|m4v|mov|webm|ogv)$/i.test(name);
+    const allValid = (data.files || []).filter(f =>
+      f.name && isPlayable(f.name) && (parseFloat(f.length) > 0 || parseInt(f.size, 10) > 5000000)
+    );
+    const mp4s = allValid.filter(f => /\.(mp4|mpeg4|m4v)$/i.test(f.name));
+    const chosen = (mp4s.length > 0 ? mp4s : allValid).sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })
+    );
+    metaCache[id] = {
+      title: (data.metadata && data.metadata.title) ? String(data.metadata.title).trim() : id,
+      files: chosen.map(f => ({ name: f.name, length: parseFloat(f.length) || 1380 }))
+    };
+    return metaCache[id];
+  }
+
+  function computeEpisodeRuntime(item) {
+    const startAt = parseOffsetSeconds(item.startAt);
+    const stopAt = parseOffsetSeconds(item.stopAt);
+    let rawLen = item.duration || 1380;
+
+    if (metaCache[item.id] && metaCache[item.id].files.length > 0) {
+      const files = metaCache[item.id].files;
+      const idx = ((item.ep || 1) - 1) % files.length;
+      rawLen = files[idx].length;
+    }
+
+    if (stopAt > startAt) {
+      return Math.max(10, Math.min(rawLen, stopAt) - startAt);
+    }
+    return Math.max(10, rawLen - startAt);
+  }
+
+  function buildCalculatedSlots() {
+    const commId = extractItemId(document.getElementById("comm-id").value) || "80-s-commercials-vol-1.-title-1";
+    let commCursor = parseOffsetSeconds(document.getElementById("comm-start-offset").value);
+    const snapMin = Number(document.getElementById("snap-minutes").value);
+    const commMaxLen = (metaCache[commId] && metaCache[commId].files[0]) ? metaCache[commId].files[0].length : 3600;
+
+    let clockSec = 0;
+    const generatedSlots = [];
+    const displayRows = [];
+
+    for (let i = 0; i < lineup.length; i++) {
+      const show = lineup[i];
+      const dur = computeEpisodeRuntime(show);
+      const startTimeStr = formatClockFrom7AM(clockSec);
+
+      const slotObj = {
+        time: startTimeStr,
+        id: show.id,
+        series: show.series,
+        ep: Number(show.ep) || 1
+      };
+      if (parseOffsetSeconds(show.startAt) > 0) slotObj.startAt = parseOffsetSeconds(show.startAt);
+      if (parseOffsetSeconds(show.stopAt) > 0) slotObj.stopAt = parseOffsetSeconds(show.stopAt);
+
+      generatedSlots.push(slotObj);
+      displayRows.push({ type: "show", lineupIndex: i, time: startTimeStr, dur, data: slotObj, commAfter: show.commAfter });
+
+      clockSec += dur;
+
+      if (show.commAfter) {
+        const nextShow = lineup[i + 1];
+        const nextTitle = nextShow ? `Coming Up: ${nextShow.series}` : "";
+        let targetClock = clockSec;
+
+        if (snapMin > 0) {
+          const gridSec = snapMin * 60;
+          const remainder = clockSec % gridSec;
+          const pad = remainder === 0 ? gridSec : (gridSec - remainder);
+          targetClock = clockSec + (pad < 35 ? pad + gridSec : pad);
+        } else {
+          targetClock = clockSec + 120;
+        }
+
+        const breakDur = Math.max(30, targetClock - clockSec);
+        if (commCursor + breakDur >= commMaxLen) commCursor = 0;
+
+        const commSlot = {
+          time: formatClockFrom7AM(clockSec),
+          id: commId,
+          series: nextTitle,
+          ep: 1,
+          startAt: Math.round(commCursor)
+        };
+        generatedSlots.push(commSlot);
+        displayRows.push({ type: "comm", time: commSlot.time, dur: breakDur, data: commSlot });
+
+        commCursor += breakDur;
+        clockSec = targetClock;
+      }
+    }
+
+    let padCursor = clockSec;
+    while (padCursor < 86400) {
+      generatedSlots.push({
+        time: formatClockFrom7AM(padCursor),
+        id: "",
+        series: "",
+        ep: 1
+      });
+      padCursor += 1380;
+    }
+
+    return { generatedSlots, displayRows, totalProgramSec: clockSec };
+  }
+
+  function renderAll() {
+    const { generatedSlots, displayRows, totalProgramSec } = buildCalculatedSlots();
+    const tbody = document.getElementById("lineup-body");
+    tbody.innerHTML = "";
+
+    displayRows.forEach(row => {
+      const tr = document.createElement("tr");
+      if (row.type === "comm") {
+        tr.className = "commercial-row";
+        tr.innerHTML = `
+          <td>—</td>
+          <td class="time-badge">${row.time}</td>
+          <td>BREAK</td>
+          <td>${row.data.series || "(Sign-Off Break)"}</td>
+          <td>${row.data.id}</td>
+          <td>1</td>
+          <td>startAt: ${row.data.startAt}s</td>
+          <td class="dur-badge">${formatDuration(row.dur)}</td>
+          <td>—</td>
+          <td>—</td>
+        `;
+      } else {
+        const idx = row.lineupIndex;
+        const item = lineup[idx];
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td class="time-badge">${row.time}</td>
+          <td>SHOW</td>
+          <td><input type="text" value="${item.series.replace(/"/g, '&quot;')}" onchange="updateItem(${idx}, 'series', this.value)" style="width:100%; min-width:170px;" /></td>
+          <td><input type="text" value="${item.id}" onchange="updateItem(${idx}, 'id', extractItemId(this.value))" style="width:100%; min-width:150px;" /></td>
+          <td><input type="number" value="${item.ep}" min="1" onchange="updateItem(${idx}, 'ep', Number(this.value))" style="width:62px;" /></td>
+          <td style="white-space:nowrap;">
+            <input type="text" value="${item.startAt || ""}" placeholder="start" onchange="updateItem(${idx}, 'startAt', this.value)" style="width:58px;" />
+            <input type="text" value="${item.stopAt || ""}" placeholder="stop" onchange="updateItem(${idx}, 'stopAt', this.value)" style="width:58px;" />
+          </td>
+          <td class="dur-badge">${formatDuration(row.dur)}</td>
+          <td style="text-align:center;"><input type="checkbox" ${item.commAfter ? "checked" : ""} onchange="updateItem(${idx}, 'commAfter', this.checked)" /></td>
+          <td style="white-space:nowrap;">
+            <button class="mini" onclick="moveItem(${idx}, -1)">▲</button>
+            <button class="mini" onclick="moveItem(${idx}, 1)">▼</button>
+            <button class="danger" onclick="removeItem(${idx})">✕</button>
+          </td>
+        `;
+      }
+      tbody.appendChild(tr);
+    });
+
+    const endClock = formatClockFrom7AM(totalProgramSec);
+    const hrs = (totalProgramSec / 3600).toFixed(2);
+    document.getElementById("total-summary").textContent = `Lineup runs 07:00:00 → ${endClock} (${hrs} hrs scheduled)`;
+
+    const tplName = document.getElementById("template-name").value.trim() || "day_a";
+    masterJson.templates[tplName] = generatedSlots;
+    document.getElementById("json-output").value = JSON.stringify(masterJson, null, 2);
+  }
+
+  window.updateItem = (idx, field, val) => {
+    lineup[idx][field] = val;
+    renderAll();
+  };
+
+  window.moveItem = (idx, dir) => {
+    const target = idx + dir;
+    if (target < 0 || target >= lineup.length) return;
+    [lineup[idx], lineup[target]] = [lineup[target], lineup[idx]];
+    renderAll();
+  };
+
+  window.removeItem = (idx) => {
+    lineup.splice(idx, 1);
+    renderAll();
+  };
+
+  document.getElementById("btn-add-show").addEventListener("click", async () => {
+    const id = extractItemId(document.getElementById("new-id").value);
+    if (!id) return alert("Please enter an Archive.org item ID or URL.");
+    const ep = Number(document.getElementById("new-ep").value) || 1;
+    const startAt = document.getElementById("new-start").value.trim();
+    const stopAt = document.getElementById("new-stop").value.trim();
+    const commAfter = document.getElementById("new-comm-after").checked;
+    let series = document.getElementById("new-series").value.trim();
+
+    setStatus(`Fetching metadata for ${id}...`);
+    try {
+      const info = await fetchArchiveItem(id);
+      if (!series) series = info.title;
+    } catch (e) {
+      if (!series) series = id;
+    }
+
+    lineup.push({ id, series, ep, startAt, stopAt, commAfter });
+    document.getElementById("new-id").value = "";
+    document.getElementById("new-series").value = "";
+    document.getElementById("new-start").value = "";
+    document.getElementById("new-stop").value = "";
+    setStatus(`Added "${series}" (Ep ${ep}).`);
+    renderAll();
+  });
+
+  document.getElementById("btn-fetch").addEventListener("click", async () => {
+    const commId = extractItemId(document.getElementById("comm-id").value);
+    const uniqueIds = [...new Set([...lineup.map(s => s.id), commId].filter(Boolean))];
+    setStatus(`Fetching Archive.org metadata for ${uniqueIds.length} items...`);
+    let okCount = 0;
+
+    for (const id of uniqueIds) {
+      try {
+        await fetchArchiveItem(id);
+        okCount++;
+        setStatus(`Fetched ${okCount}/${uniqueIds.length}: ${id}`);
+      } catch (e) {
+        setStatus(`Warning: Could not fetch ${id} (${e.message})`);
+      }
+    }
+    setStatus(`Done! Synced exact episode runtimes for ${okCount}/${uniqueIds.length} Archive.org items.`);
+    renderAll();
+  });
+
+  document.getElementById("btn-advance").addEventListener("click", () => {
+    lineup.forEach(item => {
+      const info = metaCache[item.id];
+      const totalEps = info && info.files.length > 0 ? info.files.length : 999;
+      if (totalEps === 1 || parseOffsetSeconds(item.stopAt) > 0) return;
+      item.ep = (Number(item.ep) || 1) + 1;
+      if (item.ep > totalEps) item.ep = 1;
+    });
+    setStatus("Advanced all multi-episode series by +1 episode and recalculated clocks!");
+    renderAll();
+  });
+
+  document.getElementById("btn-recalc").addEventListener("click", () => {
+    setStatus("Recalculated broadcast clocks and commercial startAt offsets.");
+    renderAll();
+  });
+
+  document.getElementById("btn-save-template").addEventListener("click", () => {
+    const tplName = document.getElementById("template-name").value.trim() || "day_a";
+    renderAll();
+    setStatus(`Saved current lineup into master JSON under templates["${tplName}"].`);
+  });
+
+  document.getElementById("file-import").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        masterJson = parsed;
+        const tplNames = Object.keys(parsed.templates || {});
+        if (tplNames.length > 0) {
+          const activeTpl = tplNames[0];
+          document.getElementById("template-name").value = activeTpl;
+          const slots = parsed.templates[activeTpl];
+          const commId = extractItemId(document.getElementById("comm-id").value);
+          const importedLineup = [];
+
+          for (let i = 0; i < slots.length; i++) {
+            const s = slots[i];
+            if (!s.id || s.id === commId || /^Coming Up:/i.test(s.series)) continue;
+            const nextSlot = slots[i + 1];
+            const hasCommAfter = Boolean(nextSlot && (nextSlot.id === commId || /^Coming Up:/i.test(nextSlot.series)));
+            importedLineup.push({
+              id: extractItemId(s.id),
+              series: s.series || s.id,
+              ep: Number(s.ep) || 1,
+              startAt: s.startAt || "",
+              stopAt: s.stopAt || "",
+              commAfter: hasCommAfter
+            });
+          }
+          if (importedLineup.length > 0) lineup = importedLineup;
+        }
+        setStatus(`Imported ${file.name} successfully.`);
+        renderAll();
+      } catch (err) {
+        alert("Invalid JSON file: " + err.message);
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("btn-copy").addEventListener("click", () => {
+    const out = document.getElementById("json-output");
+    out.select();
+    navigator.clipboard.writeText(out.value);
+    setStatus("Copied JSON to clipboard!");
+  });
+
+  document.getElementById("btn-download").addEventListener("click", () => {
+    const blob = new Blob([document.getElementById("json-output").value], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "schedule.json";
+    a.click();
+    setStatus("Downloaded schedule.json!");
+  });
+
+  ["template-name", "comm-id", "comm-start-offset", "snap-minutes"].forEach(id => {
+    document.getElementById(id).addEventListener("change", renderAll);
+  });
+
+  renderAll();
+</script>
+</body>
+</html>
