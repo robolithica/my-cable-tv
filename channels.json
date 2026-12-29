@@ -6,7 +6,7 @@
     "scheduleFile": "schedule-ch1.json",
     "items": [
       { "id": "Thundarr_the_Barbarian", "series": "Thundarr the Barbarian" },
-      { "id": "Blackstar-complete-series-1981", "series": "Blackstar" },
+      { "id": "blackstar-s-01-e-08-kingdom-of-neptul", "series": "Blackstar" },
       { "id": "7-the-overthrow-of-merklynn", "series": "Visionaries: Knights of the Magical Light" },
       { "id": "019-some-entrancing-evening-match-play", "series": "Alvin & the Chipmunks" },
       { "id": "bionic-six-complete", "series": "Bionic Six" },
