@@ -1,87 +1,645 @@
 {
   "templates": {
     "day_a": [
-      { "time": "07:00", "id": "muppet_babies", "series": "Jim Henson's Muppet Babies", "ep": 2 },
-          { "time": "07:24:11", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: Heathcliff", "ep": 1, "startAt": 0 },
-      { "time": "07:25:00", "id": "heathcliff-and-the-catillac-cats-1984-complete-series", "series": "Heathcliff & the Catillac Cats", "ep": 3 },
-      { "time": "07:36:05", "id": "heathcliff-and-the-catillac-cats-1984-complete-series", "series": "Heathcliff & the Catillac Cats", "ep": 4 },
-          { "time": "07:47:10", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: Inspector Gadget", "ep": 1, "startAt": 60 },
-      { "time": "07:50:00", "id": "inspector-gadget-go-go-gadget-series", "series": "Inspector Gadget", "ep": 1 },
-          { "time": "08:12:28", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: Rainbow Brite", "ep": 1, "startAt": 240 },
-      { "time": "08:15:00", "id": "rainbow-brite-complete-vhs-set", "series": "Rainbow Brite", "ep": 1 },
-          { "time": "08:36:16", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: Bionic Six", "ep": 1, "startAt": 390 },
-      { "time": "08:39:00", "id": "bionic-six-complete", "series": "Bionic Six", "ep": 1 },
-      { "time": "9:00:00", "id": "7-the-overthrow-of-merklynn", "series": "Visionaries: Knights of the Magical Light", "ep": 2 },
-          { "time": "09:22:24", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: BraveStarr", "ep": 1, "startAt": 530 },
-      { "time": "09:25:00", "id": "bravestarr-bci-dvd", "series": "BraveStarr", "ep": 4 },
-          { "time": "09:48:14", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: DinoRiders", "ep": 1, "startAt": 680 },
-      { "time": "09:50:00", "id": "DinoRidersEpisode1TheAdventureBegins", "series": "DinoRiders", "ep": 5 },
-          { "time": "10:11:24", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: Dragon's Lair", "ep": 1, "startAt": 800 },
-      { "time": "10:15:00", "id": "dragons-lair-complete-series-1984", "series": "Dragon's Lair", "ep": 6 },
-          { "time": "10:36:00", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: GIJoe Miniseries 1", "ep": 1, "startAt": 1000 },
-      { "time": "10:38:00", "id": "vts-01-1_20210129", "series": "G.I.Joe: A Real American Hero", "ep": 1 },
-      { "time": "11:08:03", "id": "vts-01-1_20210129", "series": "G.I.Joe: A Real American Hero", "ep": 2 },
-          { "time": "11:38:21", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: More GIJoe", "ep": 1, "startAt": 1120 },
-      { "time": "11:40:00", "id": "vts-01-1_20210129", "series": "G.I.Joe: A Real American Hero", "ep": 3 },
-      { "time": "12:10:07", "id": "vts-01-1_20210129", "series": "G.I.Joe: A Real American Hero", "ep": 4 },
-          { "time": "12:17:42", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: Hulk Hogan's Rock N' Wrestling", "ep": 1, "startAt": 1220 },
-      { "time": "12:20:00", "id": "HulkHoganSRockNWrestlingAllTimeChampSpecialAnima", "series": "Hulk Hogan's Rock N' Wrestling", "ep": 5 },
-          { "time": "12:43:56", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: Jayce & the Wheelled Warriors", "ep": 1, "startAt": 1360 },
-      { "time": "12:45:00", "id": "j4yce-and-wheeled-w4rriors", "series": "Jayce & the Wheeled Warriors", "ep": 6 },
-      { "time": "13:07:00", "id": "mysterious-cities-of-gold", "series": "Mysterious Cities of Gold", "ep": 7 },    
-      { "time": "13:35:00", "id": "Dungeons_and_Dragons", "series": "Dungeons & Dragons", "ep": 6 },
-          { "time": "13:56:53", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: Thundarr the Barbarian", "ep": 1, "startAt": 1425 },  
-      { "time": "14:00:00", "id": "Thundarr_the_Barbarian", "series": "Thundarr the Barbarian", "ep": 6 },
-      { "time": "14:20:00", "id": "spider-man-and-his-amazing-friends_202403", "series": "Spider-Man & His Amazing", "ep": 5 },
-          { "time": "14:43:51", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: Ulysses 31", "ep": 1, "startAt": 1610 },
-      { "time": "14:45:00", "id": "ulysses-31-1981-complete-series", "series": "Ulysses 31", "ep": 1 },
-          { "time": "15:09:00", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: X-Men: Pryde of the X-Men", "ep": 1, "startAt": 1670 },
-      { "time": "15:10:00", "id": "x-men-pryde-of-the-x-men-1989", "series": "X-Men: Pryde of the X-Men", "ep": 1, "startAt": 142, "stopAt": 1410 },
-      { "time": "15:31:08", "id": "h3-man-mast3r-of-univers3", "series": "He-Man and the Masters of the Universe", "ep": 10 },
-          { "time": "15:53:40", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: BraveStarr the Movie", "ep": 1, "startAt": 1730 },
-      { "time": "16:00:00", "id": "bravestarr-the-movie-1988", "series": "BraveStarr: The Movie (1988)", "ep": 1 },
-      { "time": "17:27:00", "id": "sectaurs-warriors-of-symbion-episode-4-trapped-in-the-acid-desert-hd-remastered", "series": "Sectaurs: Warriors of Symbion", "ep": 1 },
-          { "time": "17:48:19", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: SilverHawks", "ep": 1, "startAt": 2120 },
-      { "time": "17:50:00", "id": "silverhawks-hd", "series": "SilverHawks", "ep": 16 },
-      { "time": "18:10:00", "id": "challenge-of-the-gobots", "series": "Challenge of the GoBots", "ep": 2 },
-      { "time": "18:32:00", "id": "voltron-the-defender-of-the-universe-vehicle-force-1984", "series": "Voltron: Vehicle Force", "ep": 4 },
-          { "time": "18:55:10", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: Thundercats: Exodus (1985)", "ep": 1, "startAt": 2220 },
-      { "time": "19:00:00", "id": "thundercats-exodus-vhs", "series": "Thundercats: Exodus", "ep": 1, "startAt": 32, "stopAt": 4860 },
-      { "time": "20:20:28", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: The New Adventures of Zorro", "ep": 1, "startAt": 2520 },
-      { "time": "20:25:00", "id": "the-new-adventures-of-zorro-episode-05-turnabout", "series": "The New Adventures of Zorro", "ep": 6 },
-      { "time": "20:46:00", "id": "04-strangers-on-the-ice", "series": "Pole Position", "ep": 1 },
-      { "time": "21:10:00", "id": "80-s-commercials-vol-1.-title-1", "series": "Coming Up: The Thundarr Power Most-Of-An-Hour", "ep": 1, "startAt": 2790 },
-      { "time": "21:15:00", "id": "Thundarr_the_Barbarian", "series": "Thundarr the Barbarian", "ep": 7 },
-      { "time": "22:35:30", "id": "Thundarr_the_Barbarian", "series": "Thundarr the Barbarian", "ep": 8 },
-      { "time": "22:56:00", "id": "80-s-commercials-vol-1.-title-1", "series": "", "ep": 1, "startAt": 3030 },
-      { "time": "23:00:00", "id": "blackstar-s-01-e-08-kingdom-of-neptul", "series": "BlackStar", "ep": 1 },
-      { "time": "23:52", "id": "", "series": "", "ep": 1 },
-      { "time": "00:15", "id": "", "series": "", "ep": 1 },
-      { "time": "00:38", "id": "", "series": "", "ep": 1 },
-      { "time": "01:01", "id": "", "series": "", "ep": 1 },
-      { "time": "01:24", "id": "", "series": "", "ep": 1 },
-      { "time": "01:47", "id": "", "series": "", "ep": 1 },
-      { "time": "02:10", "id": "", "series": "", "ep": 1 },
-      { "time": "02:33", "id": "", "series": "", "ep": 1 },
-      { "time": "02:56", "id": "", "series": "", "ep": 1 },
-      { "time": "03:19", "id": "", "series": "", "ep": 1 },
-      { "time": "03:42", "id": "", "series": "", "ep": 1 },
-      { "time": "04:05", "id": "", "series": "", "ep": 1 },
-      { "time": "04:28", "id": "", "series": "", "ep": 1 },
-      { "time": "04:51", "id": "", "series": "", "ep": 1 },
-      { "time": "05:14", "id": "", "series": "", "ep": 1 },
-      { "time": "05:37", "id": "", "series": "", "ep": 1 },
-      { "time": "06:00", "id": "", "series": "", "ep": 1 },
-      { "time": "06:23", "id": "", "series": "", "ep": 1 }
+      {
+        "time": "07:00:00",
+        "id": "muppet_babies",
+        "series": "Jim Henson's Muppet Babies",
+        "ep": 2
+      },
+      {
+        "time": "07:24:10",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Heathcliff & the Catillac Cats",
+        "ep": 1,
+        "startAt": 0
+      },
+      {
+        "time": "07:25:00",
+        "id": "heathcliff-and-the-catillac-cats-1984-complete-series",
+        "series": "Heathcliff & the Catillac Cats",
+        "ep": 4
+      },
+      {
+        "time": "07:36:05",
+        "id": "heathcliff-and-the-catillac-cats-1984-complete-series",
+        "series": "Heathcliff & the Catillac Cats",
+        "ep": 5
+      },
+      {
+        "time": "07:47:09",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Rainbow Brite",
+        "ep": 1,
+        "startAt": 50
+      },
+      {
+        "time": "07:50:00",
+        "id": "rainbow-brite-complete-vhs-set",
+        "series": "Rainbow Brite",
+        "ep": 2
+      },
+      {
+        "time": "08:11:15",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Inspector Gadget",
+        "ep": 1,
+        "startAt": 220
+      },
+      {
+        "time": "08:15:00",
+        "id": "inspector-gadget-go-go-gadget-series",
+        "series": "Inspector Gadget",
+        "ep": 6
+      },
+      {
+        "time": "08:37:28",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Inspector Gadget",
+        "ep": 1,
+        "startAt": 446
+      },
+      {
+        "time": "08:40:00",
+        "id": "inspector-gadget-go-go-gadget-series",
+        "series": "Inspector Gadget",
+        "ep": 7
+      },
+      {
+        "time": "09:02:28",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Dungeons & Dragons",
+        "ep": 1,
+        "startAt": 598
+      },
+      {
+        "time": "09:05:00",
+        "id": "Dungeons_and_Dragons",
+        "series": "Dungeons & Dragons",
+        "ep": 4
+      },
+      {
+        "time": "09:26:40",
+        "id": "bionic-six-complete",
+        "series": "Bionic Six",
+        "ep": 5
+      },
+      {
+        "time": "09:47:40",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: G.I.Joe: A Real American Hero",
+        "ep": 1,
+        "startAt": 751
+      },
+      {
+        "time": "09:50:00",
+        "id": "vts-01-1_20210129",
+        "series": "G.I.Joe: A Real American Hero",
+        "ep": 5
+      },
+      {
+        "time": "09:59:40",
+        "id": "vts-01-1_20210129",
+        "series": "G.I.Joe: A Real American Hero",
+        "ep": 3
+      },
+      {
+        "time": "10:29:58",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Visionaries: Knights of the Magical Light",
+        "ep": 1,
+        "startAt": 891
+      },
+      {
+        "time": "10:35:00",
+        "id": "7-the-overthrow-of-merklynn",
+        "series": "Visionaries: Knights of the Magical Light",
+        "ep": 8
+      },
+      {
+        "time": "10:57:16",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: SilverHawks",
+        "ep": 1,
+        "startAt": 1194
+      },
+      {
+        "time": "11:00:00",
+        "id": "silverhawks-hd",
+        "series": "SilverHawks",
+        "ep": 7
+      },
+      {
+        "time": "11:22:17",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: The Chipmunk Adventure",
+        "ep": 1,
+        "startAt": 1358
+      },
+      {
+        "time": "11:25:00",
+        "id": "a-1-t-00_20260719",
+        "series": "The Chipmunk Adventure",
+        "ep": 1
+      },
+      {
+        "time": "12:42:04",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: The New Adventures of Zorro",
+        "ep": 1,
+        "startAt": 1520
+      },
+      {
+        "time": "12:45:00",
+        "id": "the-new-adventures-of-zorro-episode-05-turnabout",
+        "series": "The New Adventures of Zorro",
+        "ep": 3
+      },
+      {
+        "time": "13:05:49",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Police Academy: The Animated Series",
+        "ep": 1,
+        "startAt": 1697
+      },
+      {
+        "time": "13:10:00",
+        "id": "police-academy-full-series",
+        "series": "Police Academy: The Animated Series",
+        "ep": 4
+      },
+      {
+        "time": "13:32:22",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Pole Position",
+        "ep": 1,
+        "startAt": 1947
+      },
+      {
+        "time": "13:35:00",
+        "id": "04-strangers-on-the-ice",
+        "series": "Pole Position",
+        "ep": 5
+      },
+      {
+        "time": "13:59:17",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: TigerSharks",
+        "ep": 1,
+        "startAt": 2105
+      },
+      {
+        "time": "14:00:00",
+        "id": "tigersharks_series",
+        "series": "TigerSharks",
+        "ep": 6
+      },
+      {
+        "time": "14:22:29",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Hulk Hogan's Rock N' Wrestling",
+        "ep": 1,
+        "startAt": 2149
+      },
+      {
+        "time": "14:25:00",
+        "id": "HulkHoganSRockNWrestlingAllTimeChampSpecialAnima",
+        "series": "Hulk Hogan's Rock N' Wrestling",
+        "ep": 8
+      },
+      {
+        "time": "14:46:16",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Sectaurs: Warriors of Symbion",
+        "ep": 1,
+        "startAt": 2300
+      },
+      {
+        "time": "14:50:00",
+        "id": "sectaurs-warriors-of-symbion-episode-4-trapped-in-the-acid-desert-hd-remastered",
+        "series": "Sectaurs: Warriors of Symbion",
+        "ep": 1
+      },
+      {
+        "time": "15:11:19",
+        "id": "ulysses-31-1981-complete-series",
+        "series": "Ulysses 31",
+        "ep": 1
+      },
+      {
+        "time": "15:36:03",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Bionic Six",
+        "ep": 1,
+        "startAt": 2524
+      },
+      {
+        "time": "15:40:00",
+        "id": "bionic-six-complete",
+        "series": "Bionic Six",
+        "ep": 14
+      },
+      {
+        "time": "16:01:00",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: DinoRiders",
+        "ep": 1,
+        "startAt": 2761
+      },
+      {
+        "time": "16:05:00",
+        "id": "DinoRidersEpisode1TheAdventureBegins",
+        "series": "DinoRiders",
+        "ep": 4
+      },
+      {
+        "time": "16:26:22",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: BraveStarr",
+        "ep": 1,
+        "startAt": 3001
+      },
+      {
+        "time": "16:30:00",
+        "id": "bravestarr-bci-dvd",
+        "series": "BraveStarr",
+        "ep": 11
+      },
+      {
+        "time": "16:52:11",
+        "id": "h3-man-mast3r-of-univers3",
+        "series": "He-Man and the Masters of the Universe",
+        "ep": 7
+      },
+      {
+        "time": "17:14:42",
+        "id": "h3-man-mast3r-of-univers3",
+        "series": "He-Man and the Masters of the Universe",
+        "ep": 8
+      },
+      {
+        "time": "17:37:15",
+        "id": "spider-man-and-his-amazing-friends_202403",
+        "series": "Spider-Man & His Amazing",
+        "ep": 4
+      },
+      {
+        "time": "18:01:07",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Dracula: Sovereign of the Damned",
+        "ep": 1,
+        "startAt": 3219
+      },
+      {
+        "time": "18:05:00",
+        "id": "dracula-sovereign-of-the-damned-1980",
+        "series": "Dracula: Sovereign of the Damned",
+        "ep": 1
+      },
+      {
+        "time": "19:35:04",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: StarBlazers",
+        "ep": 1,
+        "startAt": 0
+      },
+      {
+        "time": "19:40:00",
+        "id": "07thereflexgunpart1_202004",
+        "series": "StarBlazers",
+        "ep": 1
+      },
+      {
+        "time": "20:03:41",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Dragon's Lair",
+        "ep": 1,
+        "startAt": 296
+      },
+      {
+        "time": "20:05:00",
+        "id": "dragons-lair-complete-series-1984",
+        "series": "Dragon's Lair",
+        "ep": 7
+      },
+      {
+        "time": "20:26:18",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Thundarr the Barbarian",
+        "ep": 1,
+        "startAt": 375
+      },
+      {
+        "time": "20:30:00",
+        "id": "Thundarr_the_Barbarian",
+        "series": "Thundarr the Barbarian",
+        "ep": 7
+      },
+      {
+        "time": "20:50:29",
+        "id": "Thundarr_the_Barbarian",
+        "series": "Thundarr the Barbarian",
+        "ep": 8
+      },
+      {
+        "time": "21:11:02",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: G.I.Joe: A Real American Hero",
+        "ep": 1,
+        "startAt": 597
+      },
+      {
+        "time": "21:15:00",
+        "id": "in-the-cobras-pit-the-revenge-of-cobra-pt.-1-g.-i.-joe-a-real-american-hero",
+        "series": "G.I.Joe: A Real American Hero",
+        "ep": 5
+      },
+      {
+        "time": "21:37:46",
+        "id": "in-the-cobras-pit-the-revenge-of-cobra-pt.-1-g.-i.-joe-a-real-american-hero",
+        "series": "G.I.Joe: A Real American Hero",
+        "ep": 4
+      },
+      {
+        "time": "22:00:35",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: G.I.Joe: A Real American Hero",
+        "ep": 1,
+        "startAt": 835
+      },
+      {
+        "time": "22:05:00",
+        "id": "in-the-cobras-pit-the-revenge-of-cobra-pt.-1-g.-i.-joe-a-real-american-hero",
+        "series": "G.I.Joe: A Real American Hero",
+        "ep": 8
+      },
+      {
+        "time": "22:27:49",
+        "id": "in-the-cobras-pit-the-revenge-of-cobra-pt.-1-g.-i.-joe-a-real-american-hero",
+        "series": "G.I.Joe: A Real American Hero",
+        "ep": 2
+      },
+      {
+        "time": "22:50:41",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: G.I.Joe: A Real American Hero",
+        "ep": 1,
+        "startAt": 1100
+      },
+      {
+        "time": "22:55:00",
+        "id": "in-the-cobras-pit-the-revenge-of-cobra-pt.-1-g.-i.-joe-a-real-american-hero",
+        "series": "G.I.Joe: A Real American Hero",
+        "ep": 1
+      },
+      {
+        "time": "23:17:47",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Filmation's Ghostbusters",
+        "ep": 1,
+        "startAt": 1359
+      },
+      {
+        "time": "23:20:00",
+        "id": "filmations-ghostbusters-19860",
+        "series": "Filmation's Ghostbusters",
+        "ep": 2
+      },
+      {
+        "time": "23:42:28",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Mysterious Cities of Gold",
+        "ep": 1,
+        "startAt": 1492
+      },
+      {
+        "time": "23:45:00",
+        "id": "mysterious-cities-of-gold",
+        "series": "Mysterious Cities of Gold",
+        "ep": 1
+      },
+      {
+        "time": "00:11:40",
+        "id": "mysterious-cities-of-gold",
+        "series": "Mysterious Cities of Gold",
+        "ep": 2
+      },
+      {
+        "time": "00:38:20",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Spiral Zone",
+        "ep": 1,
+        "startAt": 1643
+      },
+      {
+        "time": "00:40:00",
+        "id": "spiral-zone-complete-series",
+        "series": "Spiral Zone",
+        "ep": 6
+      },
+      {
+        "time": "01:02:50",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Rambo: Force of Freedom",
+        "ep": 1,
+        "startAt": 1743
+      },
+      {
+        "time": "01:05:00",
+        "id": "rambo_the_force_of_freedom",
+        "series": "Rambo: Force of Freedom",
+        "ep": 3
+      },
+      {
+        "time": "01:26:59",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: The Karate Kid: TAS",
+        "ep": 1,
+        "startAt": 1874
+      },
+      {
+        "time": "01:30:00",
+        "id": "the-karate-kid-the-animated-series-complete-series-1989",
+        "series": "The Karate Kid: TAS",
+        "ep": 8
+      },
+      {
+        "time": "01:52:43",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: The New Adventures of the Lone Ranger",
+        "ep": 1,
+        "startAt": 2055
+      },
+      {
+        "time": "01:55:00",
+        "id": "21-renegade-roundup",
+        "series": "The New Adventures of the Lone Ranger",
+        "ep": 5
+      },
+      {
+        "time": "02:16:56",
+        "id": "21-renegade-roundup",
+        "series": "The New Adventures of the Lone Ranger",
+        "ep": 6
+      },
+      {
+        "time": "02:38:44",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Lazer Tag Academy",
+        "ep": 1,
+        "startAt": 2192
+      },
+      {
+        "time": "02:40:00",
+        "id": "lazer-tag-academy-complete-series-1986",
+        "series": "Lazer Tag Academy",
+        "ep": 3
+      },
+      {
+        "time": "03:03:56",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Garbage Pail Kids",
+        "ep": 1,
+        "startAt": 2268
+      },
+      {
+        "time": "03:05:00",
+        "id": "garbage_pail_kids",
+        "series": "Garbage Pail Kids",
+        "ep": 5
+      },
+      {
+        "time": "03:28:37",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: X-Men: Pryde of the X-Men",
+        "ep": 1,
+        "startAt": 2331
+      },
+      {
+        "time": "03:30:00",
+        "id": "x-men-pryde-of-the-x-men-1989",
+        "series": "X-Men: Pryde of the X-Men",
+        "ep": 1,
+        "startAt": 142,
+        "stopAt": 1410
+      },
+      {
+        "time": "03:51:08",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: The New Adventures of Zorro",
+        "ep": 1,
+        "startAt": 2414
+      },
+      {
+        "time": "03:55:00",
+        "id": "the-new-adventures-of-zorro-episode-05-turnabout",
+        "series": "The New Adventures of Zorro",
+        "ep": 1
+      },
+      {
+        "time": "04:15:52",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: The New Adventures of Zorro",
+        "ep": 1,
+        "startAt": 2646
+      },
+      {
+        "time": "04:20:00",
+        "id": "the-new-adventures-of-zorro-episode-05-turnabout",
+        "series": "The New Adventures of Zorro",
+        "ep": 2
+      },
+      {
+        "time": "04:40:51",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Alvin & the Chipmunks",
+        "ep": 1,
+        "startAt": 2895
+      },
+      {
+        "time": "04:45:00",
+        "id": "019-some-entrancing-evening-match-play",
+        "series": "Alvin & the Chipmunks",
+        "ep": 2
+      },
+      {
+        "time": "05:09:18",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Challenge of the GoBots",
+        "ep": 1,
+        "startAt": 3144
+      },
+      {
+        "time": "05:10:00",
+        "id": "challenge-of-the-gobots",
+        "series": "Challenge of the GoBots",
+        "ep": 3
+      },
+      {
+        "time": "05:31:59",
+        "id": "challenge-of-the-gobots",
+        "series": "Challenge of the GoBots",
+        "ep": 4
+      },
+      {
+        "time": "05:53:58",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "Coming Up: Space Stars",
+        "ep": 1,
+        "startAt": 3186
+      },
+      {
+        "time": "05:55:00",
+        "id": "space-stars-s-01-e-01",
+        "series": "Space Stars",
+        "ep": 1
+      },
+      {
+        "time": "06:50:51",
+        "id": "80-s-commercials-vol-1.-title-1",
+        "series": "",
+        "ep": 1,
+        "startAt": 3248
+      },
+      {
+        "time": "06:55:00",
+        "id": "",
+        "series": "",
+        "ep": 1
+      }
     ]
   },
   "days": {
-    "1": "day_a", "2": "day_a", "3": "day_a", "4": "day_a", "5": "day_a",
-    "6": "day_a", "7": "day_a", "8": "day_a", "9": "day_a", "10": "day_a",
-    "11": "day_a", "12": "day_a", "13": "day_a", "14": "day_a", "15": "day_a",
-    "16": "day_a", "17": "day_a", "18": "day_a", "19": "day_a", "20": "day_a",
-    "21": "day_a", "22": "day_a", "23": "day_a", "24": "day_a", "25": "day_a",
-    "26": "day_a", "27": "day_a", "28": "day_a", "29": "day_a", "30": "day_a",
+    "1": "day_a",
+    "2": "day_a",
+    "3": "day_a",
+    "4": "day_a",
+    "5": "day_a",
+    "6": "day_a",
+    "7": "day_a",
+    "8": "day_a",
+    "9": "day_a",
+    "10": "day_a",
+    "11": "day_a",
+    "12": "day_a",
+    "13": "day_a",
+    "14": "day_a",
+    "15": "day_a",
+    "16": "day_a",
+    "17": "day_a",
+    "18": "day_a",
+    "19": "day_a",
+    "20": "day_a",
+    "21": "day_a",
+    "22": "day_a",
+    "23": "day_a",
+    "24": "day_a",
+    "25": "day_a",
+    "26": "day_a",
+    "27": "day_a",
+    "28": "day_a",
+    "29": "day_a",
+    "30": "day_a",
     "31": "day_a"
   }
 }
