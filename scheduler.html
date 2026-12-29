@@ -118,6 +118,38 @@
   <!-- Add Show Form -->
   <div class="panel">
     <h2 style="font-size: 1.1rem; margin-bottom: 10px;">Add Show / Movie to Lineup</h2>
+      <!-- Add Show Form -->
+  <div class="panel">
+    <h2 style="font-size: 1.1rem; margin-bottom: 10px;">Add Show / Movie to Lineup</h2>
+
+        <div class="toolbar" style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #1b2a36;">
+      <label style="flex: 0.8; min-width: 170px;">
+        Active Channel Library
+        <div style="display:flex; gap:6px;">
+          <select id="library-channel-select" style="flex:1;"></select>
+          <button type="button" id="btn-new-library" class="mini" title="Create New Channel Library">+ New</button>
+        </div>
+      </label>
+      <label style="flex: 1.2; min-width: 220px;">
+        Pick by Short Name / Nickname
+        <input type="text" id="library-picker" list="show-library-list" placeholder="Type nickname (e.g. Muppet Babies, He-Man)..." />
+        <datalist id="show-library-list"></datalist>
+      </label>
+      <label style="flex: 0.9; min-width: 170px;">
+        Short Nickname (for Library)
+        <input type="text" id="new-alias" placeholder="e.g. He-Man" />
+      </label>
+      <button type="button" id="btn-save-to-library" style="align-self: flex-end;">Save to Library</button>
+      <button type="button" id="btn-export-library" class="mini" style="align-self: flex-end;">Export Library</button>
+      <label style="align-self: flex-end; cursor: pointer;">
+        <span style="border: 1px solid #0cbceb; padding: 5px 9px; border-radius: 5px; color: #0cbceb; font-size: 0.8rem; font-weight: bold;">Import Library</span>
+        <input type="file" id="import-library-file" accept=".json" style="display:none;" />
+      </label>
+    </div>
+
+
+    <div class="settings-grid">
+
     <div class="settings-grid">
       <label>
         Archive.org Item ID or URL
@@ -191,43 +223,7 @@
   const IA_HOST = "https://archive.org";
   const metaCache = {};
 
-  let lineup = [
-    { id: "muppet_babies", series: "Jim Henson's Muppet Babies", ep: 2, duration: 1451, commAfter: true },
-    { id: "heathcliff-and-the-catillac-cats-1984-complete-series", series: "Heathcliff & the Catillac Cats", ep: 3, duration: 665, commAfter: false },
-    { id: "heathcliff-and-the-catillac-cats-1984-complete-series", series: "Heathcliff & the Catillac Cats", ep: 4, duration: 665, commAfter: true },
-    { id: "inspector-gadget-go-go-gadget-series", series: "Inspector Gadget", ep: 1, duration: 1348, commAfter: true },
-    { id: "rainbow-brite-complete-vhs-set", series: "Rainbow Brite", ep: 1, duration: 1276, commAfter: true },
-    { id: "bionic-six-complete", series: "Bionic Six", ep: 1, duration: 1260, commAfter: false },
-    { id: "7-the-overthrow-of-merklynn", series: "Visionaries: Knights of the Magical Light", ep: 2, duration: 1344, commAfter: true },
-    { id: "bravestarr-bci-dvd", series: "BraveStarr", ep: 4, duration: 1394, commAfter: true },
-    { id: "DinoRidersEpisode1TheAdventureBegins", series: "DinoRiders", ep: 5, duration: 1284, commAfter: true },
-    { id: "dragons-lair-complete-series-1984", series: "Dragon's Lair", ep: 6, duration: 1260, commAfter: true },
-    { id: "vts-01-1_20210129", series: "G.I.Joe: A Real American Hero", ep: 1, duration: 1803, commAfter: false },
-    { id: "vts-01-1_20210129", series: "G.I.Joe: A Real American Hero", ep: 2, duration: 1818, commAfter: true },
-    { id: "vts-01-1_20210129", series: "G.I.Joe: A Real American Hero", ep: 3, duration: 1807, commAfter: false },
-    { id: "vts-01-1_20210129", series: "G.I.Joe: A Real American Hero", ep: 4, duration: 455, commAfter: true },
-    { id: "HulkHoganSRockNWrestlingAllTimeChampSpecialAnima", series: "Hulk Hogan's Rock N' Wrestling", ep: 5, duration: 1436, commAfter: true },
-    { id: "j4yce-and-wheeled-w4rriors", series: "Jayce & the Wheeled Warriors", ep: 6, duration: 1320, commAfter: false },
-    { id: "mysterious-cities-of-gold", series: "Mysterious Cities of Gold", ep: 7, duration: 1680, commAfter: false },
-    { id: "Dungeons_and_Dragons", series: "Dungeons & Dragons", ep: 6, duration: 1313, commAfter: true },
-    { id: "Thundarr_the_Barbarian", series: "Thundarr the Barbarian", ep: 6, duration: 1200, commAfter: false },
-    { id: "spider-man-and-his-amazing-friends_202403", series: "Spider-Man & His Amazing", ep: 5, duration: 1431, commAfter: true },
-    { id: "ulysses-31-1981-complete-series", series: "Ulysses 31", ep: 1, duration: 1440, commAfter: true },
-    { id: "spider-man-and-his-amazing-friends_202403", series: "Spider-Man & His Amazing", ep: 5, duration: 1431, commAfter: true },
-    { id: "ulysses-31-1981-complete-series", series: "Ulysses 31", ep: 1, duration: 1440, commAfter: true },
-    { id: "x-men-pryde-of-the-x-men-1989", series: "X-Men: Pryde of the X-Men", ep: 1, startAt: 142, stopAt: 1410, duration: 1268, commAfter: false },
-    { id: "h3-man-mast3r-of-univers3", series: "He-Man and the Masters of the Universe", ep: 10, duration: 1352, commAfter: true },
-    { id: "bravestarr-the-movie-1988", series: "BraveStarr: The Movie (1988)", ep: 1, duration: 5220, commAfter: false },
-    { id: "sectaurs-warriors-of-symbion-episode-4-trapped-in-the-acid-desert-hd-remastered", series: "Sectaurs: Warriors of Symbion", ep: 1, duration: 1279, commAfter: true },
-    { id: "silverhawks-hd", series: "SilverHawks", ep: 16, duration: 1200, commAfter: false },
-    { id: "challenge-of-the-gobots", series: "Challenge of the GoBots", ep: 2, duration: 1320, commAfter: false },
-    { id: "voltron-the-defender-of-the-universe-vehicle-force-1984", series: "Voltron: Vehicle Force", ep: 4, duration: 1390, commAfter: true },
-    { id: "thundercats-exodus-vhs", series: "Thundercats: Exodus", ep: 1, startAt: 32, stopAt: 4860, duration: 4828, commAfter: true },
-    { id: "the-new-adventures-of-zorro-episode-05-turnabout", series: "The New Adventures of Zorro", ep: 6, duration: 1260, commAfter: false },
-    { id: "04-strangers-on-the-ice", series: "Pole Position", ep: 1, duration: 1440, commAfter: true },
-    { id: "Thundarr_the_Barbarian", series: "Thundarr the Barbarian", ep: 7, duration: 4830, commAfter: false },
-    { id: "Thundarr_the_Barbarian", series: "Thundarr the Barbarian", ep: 8, duration: 1230, commAfter: true }
-  ];
+  let lineup = [];
 
   let masterJson = {
     templates: {},
@@ -455,6 +451,132 @@
     lineup.splice(idx, 1);
     renderAll();
   };
+
+    const LIBRARY_STORAGE_KEY = "retco_cartoons_library_1";
+
+  const DEFAULT_LIBRARY = [
+    { alias: "Muppet Babies", series: "Jim Henson's Muppet Babies", id: "muppet_babies" },
+    { alias: "Heathcliff", series: "Heathcliff & the Catillac Cats", id: "heathcliff-and-the-catillac-cats-1984-complete-series" },
+    { alias: "Inspector Gadget", series: "Inspector Gadget", id: "inspector-gadget-go-go-gadget-series" },
+    { alias: "Rainbow Brite", series: "Rainbow Brite", id: "rainbow-brite-complete-vhs-set" },
+    { alias: "Bionic Six", series: "Bionic Six", id: "bionic-six-complete" },
+    { alias: "Visionaries", series: "Visionaries: Knights of the Magical Light", id: "7-the-overthrow-of-merklynn" },
+    { alias: "BraveStarr", series: "BraveStarr", id: "bravestarr-bci-dvd" },
+    { alias: "DinoRiders", series: "DinoRiders", id: "DinoRidersEpisode1TheAdventureBegins" },
+    { alias: "Dragon's Lair", series: "Dragon's Lair", id: "dragons-lair-complete-series-1984" },
+    { alias: "GI Joe", series: "G.I.Joe: A Real American Hero", id: "vts-01-1_20210129" },
+    { alias: "Hulk Hogan", series: "Hulk Hogan's Rock N' Wrestling", id: "HulkHoganSRockNWrestlingAllTimeChampSpecialAnima" },
+    { alias: "Jayce", series: "Jayce & the Wheeled Warriors", id: "j4yce-and-wheeled-w4rriors" },
+    { alias: "Cities of Gold", series: "Mysterious Cities of Gold", id: "mysterious-cities-of-gold" },
+    { alias: "D&D", series: "Dungeons & Dragons", id: "Dungeons_and_Dragons" },
+    { alias: "Thundarr", series: "Thundarr the Barbarian", id: "Thundarr_the_Barbarian" },
+    { alias: "Spider-Man", series: "Spider-Man & His Amazing", id: "spider-man-and-his-amazing-friends_202403" },
+    { alias: "Ulysses 31", series: "Ulysses 31", id: "ulysses-31-1981-complete-series" },
+    { alias: "X-Men", series: "X-Men: Pryde of the X-Men", id: "x-men-pryde-of-the-x-men-1989" },
+    { alias: "He-Man", series: "He-Man and the Masters of the Universe", id: "h3-man-mast3r-of-univers3" },
+    { alias: "BraveStarr Movie", series: "BraveStarr: The Movie (1988)", id: "bravestarr-the-movie-1988" },
+    { alias: "Sectaurs", series: "Sectaurs: Warriors of Symbion", id: "sectaurs-warriors-of-symbion-episode-4-trapped-in-the-acid-desert-hd-remastered" },
+    { alias: "SilverHawks", series: "SilverHawks", id: "silverhawks-hd" },
+    { alias: "GoBots", series: "Challenge of the GoBots", id: "challenge-of-the-gobots" },
+    { alias: "Voltron", series: "Voltron: Vehicle Force", id: "voltron-the-defender-of-the-universe-vehicle-force-1984" },
+    { alias: "Thundercats Exodus", series: "Thundercats: Exodus", id: "thundercats-exodus-vhs" },
+    { alias: "Zorro", series: "The New Adventures of Zorro", id: "the-new-adventures-of-zorro-episode-05-turnabout" },
+    { alias: "Pole Position", series: "Pole Position", id: "04-strangers-on-the-ice" }
+  ];
+
+  function loadShowLibrary() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LIBRARY_STORAGE_KEY));
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch (e) {}
+    return DEFAULT_LIBRARY.slice();
+  }
+
+  let showLibrary = loadShowLibrary();
+
+  function saveShowLibrary() {
+    showLibrary.sort((a, b) => a.alias.localeCompare(b.alias));
+    localStorage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify(showLibrary));
+    refreshLibraryDatalist();
+  }
+
+  function refreshLibraryDatalist() {
+    const dl = document.getElementById("show-library-list");
+    dl.innerHTML = "";
+    showLibrary.forEach(entry => {
+      const opt = document.createElement("option");
+      opt.value = entry.alias;
+      opt.label = `${entry.series} (${entry.id})`;
+      dl.appendChild(opt);
+    });
+  }
+
+  // Typing or selecting a short nickname fills the full series name + Archive ID
+  document.getElementById("library-picker").addEventListener("input", (e) => {
+    const val = e.target.value.trim().toLowerCase();
+    if (!val) return;
+    const match = showLibrary.find(s =>
+      s.alias.toLowerCase() === val || s.series.toLowerCase() === val
+    );
+    if (match) {
+      document.getElementById("new-alias").value = match.alias;
+      document.getElementById("new-series").value = match.series;
+      document.getElementById("new-id").value = match.id;
+      setStatus(`Loaded "${match.series}" (${match.id}) via nickname "${match.alias}".`);
+    }
+  });
+
+  // Save a nickname + full series name + Archive ID pair permanently
+  document.getElementById("btn-save-to-library").addEventListener("click", () => {
+    const id = extractItemId(document.getElementById("new-id").value);
+    const series = document.getElementById("new-series").value.trim();
+    const alias = document.getElementById("new-alias").value.trim() || series;
+    if (!id || !series) {
+      return alert("Enter the Archive.org Link/ID and full Series Name (plus optional Short Nickname) first.");
+    }
+    const existingIdx = showLibrary.findIndex(s => s.alias.toLowerCase() === alias.toLowerCase());
+    if (existingIdx >= 0) {
+      showLibrary[existingIdx] = { alias, series, id };
+    } else {
+      showLibrary.push({ alias, series, id });
+    }
+    saveShowLibrary();
+    setStatus(`Saved "${alias}" → "${series}" (${id}) to your Show Library!`);
+  });
+
+  document.getElementById("btn-export-library").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(showLibrary, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "retco-show-library.json";
+    a.click();
+    setStatus("Exported retco-show-library.json!");
+  });
+
+  document.getElementById("import-library-file").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        if (!Array.isArray(imported)) throw new Error("Expected an array of shows.");
+        showLibrary = imported.map(item => ({
+          alias: item.alias || item.series,
+          series: item.series || item.alias,
+          id: extractItemId(item.id)
+        }));
+        saveShowLibrary();
+        setStatus(`Imported ${showLibrary.length} shows into your Show Library!`);
+      } catch (err) {
+        alert("Could not import library: " + err.message);
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  refreshLibraryDatalist();
+
 
   document.getElementById("btn-add-show").addEventListener("click", async () => {
     const id = extractItemId(document.getElementById("new-id").value);
