@@ -1,31 +1,213 @@
 {
   "templates": {
     "day_a": [
-      { "_note": "=== 7:00 AM ===", "time": "07:00", "id": "", "series": "" },
-      { "time": "08:30", "id": "", "series": "" },
-      { "_note": "=== 10:00 AM BENCHMARK ===", "time": "10:00", "id": "", "series": "" },
-      { "_note": "=== 12:00 PM NOON BENCHMARK ===", "time": "12:00", "id": "", "series": "" },
-      { "time": "13:30", "id": "", "series": "" },
-      { "_note": "=== 3:00 PM BENCHMARK ===", "time": "15:00", "id": "", "series": "" },
-      { "time": "16:30", "id": "", "series": "" },
-      { "_note": "=== 6:00 PM BENCHMARK ===", "time": "18:00", "id": "", "series": "" },
-      { "_note": "=== 8:00 PM BENCHMARK ===", "time": "20:00", "id": "", "series": "" },
-      { "time": "21:30", "id": "gunga-din-1985-uk-vhs", "series": "Gunga Din (1939)" },
-      { "_note": "=== 12:00 AM MIDNIGHT BENCHMARK ===", "time": "00:00", "id": "", "series": "" },
-      { "time": "01:30", "id": "", "series": "" },
-      { "time": "03:00", "id": "", "series": "" },
-      { "time": "04:30", "id": "", "series": "" },
-      { "time": "05:30", "id": "", "series": "" },
-      { "_note": "=== FINAL SLOT BEFORE 7:00 AM ===", "time": "06:15", "id": "", "series": "" }
+      {
+        "time": "07:00:00",
+        "id": "434566007334",
+        "series": "The Incredible Mr. Limpet (1964)",
+        "ep": 1
+      },
+      {
+        "time": "08:39:12",
+        "id": "dr.-no-1080p.-hevc",
+        "series": "Dr. No (1962)",
+        "ep": 1
+      },
+      {
+        "time": "10:29:02",
+        "id": "the.-longest.-day.-1962",
+        "series": "The Longest Day (1962)",
+        "ep": 1
+      },
+      {
+        "time": "13:27:25",
+        "id": "Zatoichi.1-26",
+        "series": "The Tale Of Zatoichi (1962)",
+        "ep": 1
+      },
+      {
+        "time": "15:03:46",
+        "id": "the-cocoanuts_1929",
+        "series": "The Cocoanuts (1929)",
+        "ep": 1
+      },
+      {
+        "time": "16:37:01",
+        "id": "ray-harryhausen-collection",
+        "series": "Jason & The Argonauts (1963)",
+        "ep": 6
+      },
+      {
+        "time": "17:55:52",
+        "id": "12-angry-men_202605",
+        "series": "12 Angry Men (1957)",
+        "ep": 1
+      },
+      {
+        "time": "19:32:14",
+        "id": "white-zombie_1932",
+        "series": "White Zombie (1932)",
+        "ep": 1
+      },
+      {
+        "time": "20:39:24",
+        "id": "house-of-dracula",
+        "series": "House Of Dracula (1945)",
+        "ep": 1
+      },
+      {
+        "time": "21:46:24",
+        "id": "the-exorcist-1974-2023-all-films-and-documentaries",
+        "series": "The Exorcist (1974)",
+        "ep": 17
+      },
+      {
+        "time": "23:44:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "00:07:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "00:30:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "00:53:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "01:16:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "01:39:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "02:02:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "02:25:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "02:48:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "03:11:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "03:34:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "03:57:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "04:20:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "04:43:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "05:06:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "05:29:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "05:52:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "06:15:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "06:38:05",
+        "id": "",
+        "series": "",
+        "ep": 1
+      }
     ]
   },
   "days": {
-    "1": "day_a", "2": "day_a", "3": "day_a", "4": "day_a", "5": "day_a",
-    "6": "day_a", "7": "day_a", "8": "day_a", "9": "day_a", "10": "day_a",
-    "11": "day_a", "12": "day_a", "13": "day_a", "14": "day_a", "15": "day_a",
-    "16": "day_a", "17": "day_a", "18": "day_a", "19": "day_a", "20": "day_a",
-    "21": "day_a", "22": "day_a", "23": "day_a", "24": "day_a", "25": "day_a",
-    "26": "day_a", "27": "day_a", "28": "day_a", "29": "day_a", "30": "day_a",
+    "1": "day_a",
+    "2": "day_a",
+    "3": "day_a",
+    "4": "day_a",
+    "5": "day_a",
+    "6": "day_a",
+    "7": "day_a",
+    "8": "day_a",
+    "9": "day_a",
+    "10": "day_a",
+    "11": "day_a",
+    "12": "day_a",
+    "13": "day_a",
+    "14": "day_a",
+    "15": "day_a",
+    "16": "day_a",
+    "17": "day_a",
+    "18": "day_a",
+    "19": "day_a",
+    "20": "day_a",
+    "21": "day_a",
+    "22": "day_a",
+    "23": "day_a",
+    "24": "day_a",
+    "25": "day_a",
+    "26": "day_a",
+    "27": "day_a",
+    "28": "day_a",
+    "29": "day_a",
+    "30": "day_a",
     "31": "day_a"
   }
 }
