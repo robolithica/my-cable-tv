@@ -1,31 +1,213 @@
-{
+  {
   "templates": {
     "day_a": [
-      { "time": "07:00", "id": "", "series": "", "ep": 1 },
-      { "time": "08:30", "id": "", "series": "", "ep": 1 },
-      { "time": "10:00", "id": "", "series": "", "ep": 1 },
-      { "time": "11:30", "id": "", "series": "", "ep": 1 },
-      { "time": "13:00", "id": "", "series": "", "ep": 1 },
-      { "time": "14:30", "id": "", "series": "", "ep": 1 },
-      { "time": "16:00", "id": "", "series": "", "ep": 1 },
-      { "time": "18:58:15", "id": "fire-and-ice_202107", "series": "Trailer", "ep": 1 },
-      { "time": "19:00", "id": "fire-and-ice_202405", "series": "Fire & Ice (1983)", "ep": 1 },
-      { "time": "20:18:15", "id": "turner_video_1598", "series": "Trailer", "ep": 1 },
-      { "time": "20:20:00", "id": "the-monster-squad-1987-dvd-rip", "series": "The Monster Squad (1985)", "ep": 1 },
-      { "time": "21:42:00", "id": "turner_video_47892", "series": "Trailer", "ep": 1 },
-      { "time": "21:45:00", "id": "uhf.-1989", "series": "UHF (1989)", "ep": 1 },
-      { "time": "23:20:00", "id": "near-dark-1987", "series": "Trailer", "ep": 1, "startAt": 5 },
-      { "time": "23:22:00", "id": "north-shore-1987", "series": "North Shore (1987)", "ep": 1 },
-      { "time": "24:57:00", "id": "", "series": "", "ep": 1 }
+      {
+        "time": "07:00:00",
+        "id": "fire-and-ice_202405",
+        "series": "Fire & Ice (1983)",
+        "ep": 1
+      },
+      {
+        "time": "08:18:16",
+        "id": "beastmaster-trilogy-1982-1996",
+        "series": "The Beastmaster (1982)",
+        "ep": 1
+      },
+      {
+        "time": "10:16:43",
+        "id": "YOUNG-GUNS-1988-YOUNG-GUNS-II-1990-DVD-RIP",
+        "series": "Young Guns (1988)",
+        "ep": 1
+      },
+      {
+        "time": "12:03:27",
+        "id": "armed-and-dangerous-1987-rca-vhs-rip",
+        "series": "Armed & Dangerous (1987)",
+        "ep": 1
+      },
+      {
+        "time": "13:31:57",
+        "id": "clash-of-the-titans-1981-full-movie",
+        "series": "Clash Of The Titans (1981)",
+        "ep": 1
+      },
+      {
+        "time": "15:29:54",
+        "id": "roxanne-1987",
+        "series": "Roxanne (1987)",
+        "ep": 1
+      },
+      {
+        "time": "17:16:45",
+        "id": "the-monster-squad-1987-dvd-rip",
+        "series": "The Monster Squad (1987)",
+        "ep": 1
+      },
+      {
+        "time": "18:38:53",
+        "id": "jumpin-jack-flash-1986",
+        "series": "Jumpin' Jack Flash (1985)",
+        "ep": 1
+      },
+      {
+        "time": "20:24:10",
+        "id": "clue-1985_202412",
+        "series": "Clue: The Movie (1985)",
+        "ep": 1
+      },
+      {
+        "time": "22:01:00",
+        "id": "creepshow_202212",
+        "series": "Creepshow (1982)",
+        "ep": 1
+      },
+      {
+        "time": "00:01:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "00:24:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "00:47:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "01:10:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "01:33:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "01:56:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "02:19:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "02:42:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "03:05:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "03:28:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "03:51:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "04:14:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "04:37:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "05:00:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "05:23:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "05:46:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "06:09:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "06:32:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      },
+      {
+        "time": "06:55:21",
+        "id": "",
+        "series": "",
+        "ep": 1
+      }
     ]
   },
   "days": {
-    "1": "day_a", "2": "day_a", "3": "day_a", "4": "day_a", "5": "day_a",
-    "6": "day_a", "7": "day_a", "8": "day_a", "9": "day_a", "10": "day_a",
-    "11": "day_a", "12": "day_a", "13": "day_a", "14": "day_a", "15": "day_a",
-    "16": "day_a", "17": "day_a", "18": "day_a", "19": "day_a", "20": "day_a",
-    "21": "day_a", "22": "day_a", "23": "day_a", "24": "day_a", "25": "day_a",
-    "26": "day_a", "27": "day_a", "28": "day_a", "29": "day_a", "30": "day_a",
+    "1": "day_a",
+    "2": "day_a",
+    "3": "day_a",
+    "4": "day_a",
+    "5": "day_a",
+    "6": "day_a",
+    "7": "day_a",
+    "8": "day_a",
+    "9": "day_a",
+    "10": "day_a",
+    "11": "day_a",
+    "12": "day_a",
+    "13": "day_a",
+    "14": "day_a",
+    "15": "day_a",
+    "16": "day_a",
+    "17": "day_a",
+    "18": "day_a",
+    "19": "day_a",
+    "20": "day_a",
+    "21": "day_a",
+    "22": "day_a",
+    "23": "day_a",
+    "24": "day_a",
+    "25": "day_a",
+    "26": "day_a",
+    "27": "day_a",
+    "28": "day_a",
+    "29": "day_a",
+    "30": "day_a",
     "31": "day_a"
   }
 }
