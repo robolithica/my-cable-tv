@@ -568,24 +568,36 @@
     };
   }
 
-  function enterStandbyUntilNextSlot(idx, slotIndex, nextStartUnix) {
+   function enterStandbyUntilNextSlot(idx, slotIndex, nextStartUnix) {
     clearAllTimers();
     const ch = CHANNELS[idx];
     const playlist = playlistCache[idx];
-    const nextSlotIdx = (slotIndex + 1) % playlist.length;
-    const nextShow = playlist[nextSlotIdx];
     const chLabel = `CH ${String(ch.number).padStart(2, "0")} - ${ch.name}`;
-    const waitMs = Math.max(250, (nextStartUnix * 1000) - Date.now());
 
-    showStandby(ch, nextShow.title, nextStartUnix);
-    showOSD(`${chLabel} | UP NEXT AT ${formatTime(nextStartUnix)}: ${nextShow.title}`);
+    // Skip over any consecutive OFF AIR / STANDBY slots to find the next real program
+    let targetSlotIdx = (slotIndex + 1) % playlist.length;
+    let targetStartUnix = nextStartUnix;
+    let guard = 0;
+
+    while (!playlist[targetSlotIdx].url && guard < playlist.length) {
+      targetStartUnix += playlist[targetSlotIdx].slotDuration;
+      targetSlotIdx = (targetSlotIdx + 1) % playlist.length;
+      guard++;
+    }
+
+    const nextShow = playlist[targetSlotIdx];
+    const waitMs = Math.max(250, (targetStartUnix * 1000) - Date.now());
+
+    showStandby(ch, nextShow.title, targetStartUnix);
+    showOSD(`${chLabel} | UP NEXT AT ${formatTime(targetStartUnix)}: ${nextShow.title}`);
 
     standbyTimer = setTimeout(() => {
       if (currentChannelIdx === idx) {
-        playSlotAt(idx, nextSlotIdx, 0, nextStartUnix + nextShow.slotDuration);
+        playSlotAt(idx, targetSlotIdx, 0, targetStartUnix + nextShow.slotDuration);
       }
     }, waitMs);
   }
+
 
   function playSlotAt(idx, slotIndex, seekSec, slotEndUnix) {
     clearAllTimers();
