@@ -4,7 +4,7 @@
     "name": "TOONAGE: The 80s Cartoon Channel",
     "type": "series",
     "scheduleFile": "schedule-ch1.json",
-    "standbyImage": "standby.png",
+    "standbyImage": "StandbyLogo.png",
     "items": [
       { "id": "Thundarr_the_Barbarian", "series": "Thundarr the Barbarian" },
       { "id": "blackstar-s-01-e-08-kingdom-of-neptul", "series": "Blackstar" },
@@ -22,7 +22,7 @@
     "name": "80s Cinema",
     "type": "movie",
     "scheduleFile": "schedule-ch2.json",
-    "standbyImage": "standby.png",
+    "standbyImage": "StandbyLogo.png",
     "items": [
       { "id": "european-vacation_202507", "series": "National Lampoon's European Vacation (1985)" },
       { "id": "1984.-the-bounty", "series": "The Bounty (1984)" },
@@ -47,7 +47,7 @@
     "name": "Classic Film Rewind",
     "type": "movie",
     "scheduleFile": "schedule-ch3.json",
-    "standbyImage": "standby.png",
+    "standbyImage": "StandbyLogo.png",
     "items": [
       { "id": "the-caine-mutiny-1954_202511", "series": "The Caine Mutiny (1954)" },
       { "id": "kiki-s-delivery-service-1989-superit-cassette-vhs-disney-cartoon-movie-english.-_202605", "series": "Kiki's Delivery Service (1989)" },
@@ -67,10 +67,10 @@
   },
    {
     "number": 4,
-    "name": "Poopy Butt",
+    "name": "LouTown",
     "type": "series",
     "scheduleFile": "schedule-ch4.json",
-    "standbyImage": "standby.png",
+    "standbyImage": "StandbyLogo.png",
     "items": [
       { "id": "mlp-fim-all-9-seasons-plus-movie", "series": "My Little Pony" },
       { "id": "", "series": "Peppa Pig" },
